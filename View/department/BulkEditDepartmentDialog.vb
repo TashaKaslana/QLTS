@@ -20,7 +20,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = "Bulk Edit Departments"
+            Me.Text = "Sửa Nhiều Phòng Ban"
             Me.Size = New Size(350, 200)
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -32,7 +32,7 @@ Namespace View
             Dim w As Integer = 200
 
             ' Description
-            chkDesc = New CheckBox() With {.Text = "Update Description", .Location = New Point(x, y), .AutoSize = True}
+            chkDesc = New CheckBox() With {.Text = "Cập nhật Mô tả", .Location = New Point(x, y), .AutoSize = True}
             AddHandler chkDesc.CheckedChanged, Sub(s, e) txtDesc.Enabled = chkDesc.Checked
             Me.Controls.Add(chkDesc)
 
@@ -42,11 +42,11 @@ Namespace View
             y += 70
 
             ' Buttons
-            btnSave = New Button() With {.Text = "Save", .Location = New Point(x, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnSave = New Button() With {.Text = "Lưu", .Location = New Point(x, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnSave.Click, AddressOf BtnSave_Click
             Me.Controls.Add(btnSave)
 
-            btnCancel = New Button() With {.Text = "Cancel", .Location = New Point(x + 110, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnCancel = New Button() With {.Text = "Hủy", .Location = New Point(x + 110, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnCancel.Click, AddressOf BtnCancel_Click
             Me.Controls.Add(btnCancel)
 
@@ -56,7 +56,7 @@ Namespace View
 
         Private Sub BtnSave_Click(sender As Object, e As EventArgs)
             If Not chkDesc.Checked Then
-                MessageBox.Show("Please select at least one field to update.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Vui lòng chọn ít nhất một trường để cập nhật.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 

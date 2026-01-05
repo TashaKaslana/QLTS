@@ -115,7 +115,7 @@ Namespace View.Shared
             Me.Controls.Add(txtSearch)
 
             btnSearch = New Button()
-            btnSearch.Text = "Search"
+            btnSearch.Text = "Tìm kiếm"
             btnSearch.Location = New Point(220, 60)
             btnSearch.Size = New Size(80, 30)
             btnSearch.BackColor = Color.DodgerBlue

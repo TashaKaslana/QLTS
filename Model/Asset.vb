@@ -5,7 +5,7 @@ Namespace Model
     Public Property Description As String
     Public Property PurchaseDate As Date
     Public Property Price As Decimal
-    Public Property Status As String ' "Active", "Broken", "Maintenance"
+    Public Property Status As String ' "Hoạt động", "Hỏng", "Bảo trì", "Thanh lý"
     Public Property DepartmentId As Integer?
     Public Property DepartmentName As String
     Public Property UserId As Integer?

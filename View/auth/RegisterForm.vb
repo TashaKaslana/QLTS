@@ -22,7 +22,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = "Register - QLTS"
+            Me.Text = "Đăng Ký - QLTS"
             Me.Size = New Size(400, 600) ' Increased height
             Me.StartPosition = FormStartPosition.CenterScreen
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -30,7 +30,7 @@ Namespace View
             Me.MinimizeBox = False
 
             lblTitle = New Label()
-            lblTitle.Text = "NEW USER REGISTRATION"
+            lblTitle.Text = "ĐĂNG KÝ TÀI KHOẢN MỚI"
             lblTitle.Font = New Font("Segoe UI", 14, FontStyle.Bold)
             lblTitle.TextAlign = ContentAlignment.MiddleCenter
             lblTitle.Location = New Point(0, 20)
@@ -41,7 +41,7 @@ Namespace View
             Dim y As Integer = 70
 
             lblUsername = New Label()
-            lblUsername.Text = "Username:"
+            lblUsername.Text = "Tên đăng nhập:"
             lblUsername.Location = New Point(x, y)
             lblUsername.AutoSize = True
             Me.Controls.Add(lblUsername)
@@ -53,7 +53,7 @@ Namespace View
 
             y += 60
             lblFullName = New Label()
-            lblFullName.Text = "Full Name:"
+            lblFullName.Text = "Họ và tên:"
             lblFullName.Location = New Point(x, y)
             lblFullName.AutoSize = True
             Me.Controls.Add(lblFullName)
@@ -78,7 +78,7 @@ Namespace View
 
             y += 60
             Dim lblPhone As New Label()
-            lblPhone.Text = "Phone Number:"
+            lblPhone.Text = "Số điện thoại:"
             lblPhone.Location = New Point(x, y)
             lblPhone.AutoSize = True
             Me.Controls.Add(lblPhone)
@@ -91,7 +91,7 @@ Namespace View
 
             y += 60
             lblPassword = New Label()
-            lblPassword.Text = "Password:"
+            lblPassword.Text = "Mật khẩu:"
             lblPassword.Location = New Point(x, y)
             lblPassword.AutoSize = True
             Me.Controls.Add(lblPassword)
@@ -104,7 +104,7 @@ Namespace View
 
             y += 60
             lblConfirmPass = New Label()
-            lblConfirmPass.Text = "Confirm Password:"
+            lblConfirmPass.Text = "Xác nhận mật khẩu:"
             lblConfirmPass.Location = New Point(x, y)
             lblConfirmPass.AutoSize = True
             Me.Controls.Add(lblConfirmPass)
@@ -117,7 +117,7 @@ Namespace View
 
             y += 60
             btnRegister = New Button()
-            btnRegister.Text = "Register"
+            btnRegister.Text = "Đăng ký"
             btnRegister.Location = New Point(x, y)
             btnRegister.Size = New Size(130, 35)
             btnRegister.BackColor = Color.SeaGreen
@@ -127,7 +127,7 @@ Namespace View
             Me.Controls.Add(btnRegister)
 
             btnCancel = New Button()
-            btnCancel.Text = "Cancel"
+            btnCancel.Text = "Hủy"
             btnCancel.Location = New Point(x + 150, y)
             btnCancel.Size = New Size(130, 35)
             btnCancel.BackColor = Color.Gray
@@ -142,17 +142,17 @@ Namespace View
 
         Private Sub BtnRegister_Click(sender As Object, e As EventArgs)
             If String.IsNullOrWhiteSpace(txtUsername.Text) OrElse String.IsNullOrWhiteSpace(txtPassword.Text) Then
-                MessageBox.Show("Please fill in all fields.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Vui lòng điền đầy đủ thông tin.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
             If txtPassword.Text <> txtConfirmPass.Text Then
-                MessageBox.Show("Passwords do not match.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Mật khẩu không khớp.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
             If MockRepository.Users.Any(Function(u) u.Username = txtUsername.Text) Then
-                MessageBox.Show("Username already exists.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Tên đăng nhập đã tồn tại.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
@@ -163,7 +163,7 @@ Namespace View
             Dim newUser As New User(newId, txtUsername.Text, txtPassword.Text, txtFullName.Text, "Client", txtEmail.Text, txtPhone.Text)
             MockRepository.Users.Add(newUser)
 
-            MessageBox.Show("Registration successful! You can now login.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Đăng ký thành công! Bạn có thể đăng nhập ngay bây giờ.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Me.Close()
         End Sub
 

@@ -28,7 +28,7 @@ Namespace View
             Me.BackColor = Color.White
             
             lblTitle = New Label()
-            lblTitle.Text = "User Profile"
+            lblTitle.Text = "Hồ Sơ Người Dùng"
             lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
             lblTitle.Location = New Point(20, 20)
             lblTitle.AutoSize = True
@@ -44,7 +44,7 @@ Namespace View
             Me.Controls.Add(picAvatar)
 
             btnUploadAvatar = New Button()
-            btnUploadAvatar.Text = "Change Avatar"
+            btnUploadAvatar.Text = "Đổi Ảnh"
             btnUploadAvatar.Location = New Point(20, 200)
             btnUploadAvatar.Size = New Size(120, 30)
             AddHandler btnUploadAvatar.Click, AddressOf BtnUploadAvatar_Click
@@ -55,7 +55,7 @@ Namespace View
             Dim y As Integer = 70
 
             lblUsername = New Label()
-            lblUsername.Text = "Username:"
+            lblUsername.Text = "Tên đăng nhập:"
             lblUsername.Location = New Point(x, y)
             Me.Controls.Add(lblUsername)
 
@@ -68,7 +68,7 @@ Namespace View
 
             y += 60
             lblFullName = New Label()
-            lblFullName.Text = "Full Name:"
+            lblFullName.Text = "Họ và tên:"
             lblFullName.Location = New Point(x, y)
             Me.Controls.Add(lblFullName)
 
@@ -94,7 +94,7 @@ Namespace View
 
             y += 60
             lblPhone = New Label()
-            lblPhone.Text = "Phone Number:"
+            lblPhone.Text = "Số điện thoại:"
             lblPhone.Location = New Point(x, y)
             Me.Controls.Add(lblPhone)
 
@@ -107,7 +107,7 @@ Namespace View
 
             y += 60
             btnEditProfile = New Button()
-            btnEditProfile.Text = "Edit Profile"
+            btnEditProfile.Text = "Sửa Hồ Sơ"
             btnEditProfile.Location = New Point(x, y)
             btnEditProfile.Size = New Size(120, 35)
             btnEditProfile.BackColor = Color.DodgerBlue
@@ -117,7 +117,7 @@ Namespace View
             Me.Controls.Add(btnEditProfile)
 
             btnChangePassword = New Button()
-            btnChangePassword.Text = "Change Password"
+            btnChangePassword.Text = "Đổi Mật Khẩu"
             btnChangePassword.Location = New Point(x + 130, y)
             btnChangePassword.Size = New Size(120, 35)
             btnChangePassword.BackColor = Color.Orange
@@ -158,7 +158,7 @@ Namespace View
                     mainForm.UpdateUserInfo()
                 End If
                 
-                MessageBox.Show("Profile updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("Cập nhật hồ sơ thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
         End Sub
 

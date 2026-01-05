@@ -19,7 +19,7 @@ Namespace View
             Me.BackColor = Color.White
 
             lblTitle = New Label()
-            lblTitle.Text = "Statistics Dashboard"
+            lblTitle.Text = "Bảng Thống Kê"
             lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
             lblTitle.Location = New Point(20, 20)
             lblTitle.AutoSize = True
@@ -54,31 +54,31 @@ Namespace View
             currentCardsPanel = Nothing
 
             ' General Statistic
-            AddSectionHeader("General Statistic")
+            AddSectionHeader("Thống Kê Chung")
             
             Dim totalUsers = MockRepository.Users.Count
-            AddStatCard("Total Users", totalUsers.ToString(), Color.Teal)
+            AddStatCard("Tổng Người Dùng", totalUsers.ToString(), Color.Teal)
 
             Dim totalAssets = MockRepository.Assets.Count
-            AddStatCard("Total Assets", totalAssets.ToString(), Color.DodgerBlue)
+            AddStatCard("Tổng Tài Sản", totalAssets.ToString(), Color.DodgerBlue)
 
             Dim totalDepts = MockRepository.Departments.Count
-            AddStatCard("Total Departments", totalDepts.ToString(), Color.SlateBlue)
+            AddStatCard("Tổng Phòng Ban", totalDepts.ToString(), Color.SlateBlue)
 
             ' Asset Statistic
-            AddSectionHeader("Asset Statistic")
+            AddSectionHeader("Thống Kê Tài Sản")
             
             Dim totalValue = MockRepository.Assets.Sum(Function(a) a.Price)
-            AddStatCard("Total Value", totalValue.ToString("C0"), Color.SeaGreen)
+            AddStatCard("Tổng Giá Trị", totalValue.ToString("C0"), Color.SeaGreen)
 
-            Dim activeAssets = MockRepository.Assets.Where(Function(a) a.Status = "Active").Count()
-            AddStatCard("Active Assets", activeAssets.ToString(), Color.Orange)
+            Dim activeAssets = MockRepository.Assets.Where(Function(a) a.Status = "Hoạt động").Count()
+            AddStatCard("Tài Sản Hoạt Động", activeAssets.ToString(), Color.Orange)
 
-            Dim brokenAssets = MockRepository.Assets.Where(Function(a) a.Status <> "Active").Count()
-            AddStatCard("Issue Assets", brokenAssets.ToString(), Color.IndianRed)
+            Dim brokenAssets = MockRepository.Assets.Where(Function(a) a.Status <> "Hoạt động").Count()
+            AddStatCard("Tài Sản Có Vấn Đề", brokenAssets.ToString(), Color.IndianRed)
 
             ' Department Statistic
-            AddSectionHeader("Top 3 Departments")
+            AddSectionHeader("Top 3 Phòng Ban")
             Dim topDepts = MockRepository.Departments.
                 Select(Function(d) New With {
                     .Name = d.Name,
@@ -88,7 +88,7 @@ Namespace View
                 Take(3).ToList()
 
             For Each item In topDepts
-                AddStatCard(item.Name, $"{item.Count} Assets", Color.SlateBlue)
+                AddStatCard(item.Name, $"{item.Count} Tài Sản", Color.SlateBlue)
             Next
         End Sub
 

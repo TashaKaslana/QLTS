@@ -20,11 +20,11 @@ Namespace View
 
             crud = New CrudControl()
             crud.Dock = DockStyle.Fill
-            crud.Title = "Department Management"
-            crud.SearchPlaceholder = "Search by Name..."
-            crud.AddButtonText = "Add Department"
-            crud.EditButtonText = "Edit Department"
-            crud.DeleteButtonText = "Delete Department"
+            crud.Title = "Quản Lý Phòng Ban"
+            crud.SearchPlaceholder = "Tìm kiếm theo tên..."
+            crud.AddButtonText = "Thêm Phòng Ban"
+            crud.EditButtonText = "Sửa Phòng Ban"
+            crud.DeleteButtonText = "Xóa Phòng Ban"
 
             AddHandler crud.Search, AddressOf OnSearch
             AddHandler crud.AddItem, AddressOf BtnAdd_Click
@@ -71,7 +71,7 @@ Namespace View
             Dim dlg As New DepartmentDialog()
             If dlg.ShowDialog() = DialogResult.OK Then
                 LoadData()
-                MessageBox.Show("Department added successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("Thêm phòng ban thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
         End Sub
 
@@ -79,7 +79,7 @@ Namespace View
             Dim selectedDepts = crud.GetSelectedItems(Of Department)()
 
             If selectedDepts.Count = 0 Then
-                MessageBox.Show("Please select at least one department to edit.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Vui lòng chọn ít nhất một phòng ban để sửa.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
@@ -87,7 +87,7 @@ Namespace View
                 Dim dlg As New DepartmentDialog(selectedDepts(0))
                 If dlg.ShowDialog() = DialogResult.OK Then
                     LoadData()
-                    MessageBox.Show("Department updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    MessageBox.Show("Cập nhật phòng ban thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 End If
             Else
                 ' Bulk Edit
@@ -97,7 +97,7 @@ Namespace View
                         If dlg.ShouldUpdateDescription Then dept.Description = dlg.SelectedDescription
                     Next
                     LoadData()
-                    MessageBox.Show($"Updated {selectedDepts.Count} departments successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    MessageBox.Show($"Cập nhật {selectedDepts.Count} phòng ban thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 End If
             End If
         End Sub
@@ -106,21 +106,21 @@ Namespace View
             Dim selectedDepts = crud.GetSelectedItems(Of Department)()
 
             If selectedDepts.Count = 0 Then
-                MessageBox.Show("Please select at least one department to delete.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Vui lòng chọn ít nhất một phòng ban để xóa.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
-            If MessageBox.Show($"Are you sure you want to delete {selectedDepts.Count} department(s)?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+            If MessageBox.Show($"Bạn có chắc chắn muốn xóa {selectedDepts.Count} phòng ban không?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
                 For Each dept In selectedDepts
                     ' Check if used
                     If MockRepository.Assets.Any(Function(a) a.DepartmentId = dept.Id) Then
-                        MessageBox.Show($"Cannot delete department '{dept.Name}' because it has assigned assets.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                        MessageBox.Show($"Không thể xóa phòng ban '{dept.Name}' vì đang có tài sản gán vào.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error)
                         Continue For
                     End If
                     MockRepository.Departments.Remove(dept)
                 Next
                 LoadData()
-                MessageBox.Show("Department(s) deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("Xóa phòng ban thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
         End Sub
     End Class

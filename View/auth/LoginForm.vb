@@ -20,7 +20,7 @@ Namespace View
     End Sub
 
     Private Sub InitializeComponent()
-        Me.Text = "Login - QLTS"
+        Me.Text = "Đăng Nhập - QLTS"
         Me.Size = New Size(400, 380) ' Increased height
         Me.StartPosition = FormStartPosition.CenterScreen
         Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -28,7 +28,7 @@ Namespace View
         Me.MinimizeBox = False
 
         lblTitle = New Label()
-        lblTitle.Text = "SYSTEM LOGIN"
+        lblTitle.Text = "ĐĂNG NHẬP HỆ THỐNG"
         lblTitle.Font = New Font("Segoe UI", 14, FontStyle.Bold)
         lblTitle.TextAlign = ContentAlignment.MiddleCenter
         lblTitle.Location = New Point(0, 20)
@@ -39,7 +39,7 @@ Namespace View
         Dim y As Integer = 70
 
         lblUsername = New Label()
-        lblUsername.Text = "Username:"
+        lblUsername.Text = "Tên đăng nhập:"
         lblUsername.Location = New Point(x, y)
         lblUsername.AutoSize = True
         Me.Controls.Add(lblUsername)
@@ -51,7 +51,7 @@ Namespace View
 
         y += 60
         lblPassword = New Label()
-        lblPassword.Text = "Password:"
+        lblPassword.Text = "Mật khẩu:"
         lblPassword.Location = New Point(x, y)
         lblPassword.AutoSize = True
         Me.Controls.Add(lblPassword)
@@ -64,7 +64,7 @@ Namespace View
 
         y += 60
         btnLogin = New Button()
-        btnLogin.Text = "Login"
+        btnLogin.Text = "Đăng nhập"
         btnLogin.Location = New Point(x, y)
         btnLogin.Size = New Size(130, 35)
         btnLogin.BackColor = Color.DodgerBlue
@@ -74,7 +74,7 @@ Namespace View
         Me.Controls.Add(btnLogin)
 
         btnExit = New Button()
-        btnExit.Text = "Exit"
+        btnExit.Text = "Thoát"
         btnExit.Location = New Point(x + 150, y)
         btnExit.Size = New Size(130, 35)
         btnExit.BackColor = Color.IndianRed
@@ -85,14 +85,14 @@ Namespace View
         
         y += 50
         lnkRegister = New LinkLabel()
-        lnkRegister.Text = "Register New Account"
+        lnkRegister.Text = "Đăng ký tài khoản mới"
         lnkRegister.Location = New Point(x, y)
         lnkRegister.AutoSize = True
         AddHandler lnkRegister.LinkClicked, AddressOf LnkRegister_LinkClicked
         Me.Controls.Add(lnkRegister)
 
         lnkForgotPass = New LinkLabel()
-        lnkForgotPass.Text = "Forgot Password?"
+        lnkForgotPass.Text = "Quên mật khẩu?"
         lnkForgotPass.Location = New Point(x + 180, y)
         lnkForgotPass.AutoSize = True
         AddHandler lnkForgotPass.LinkClicked, AddressOf LnkForgotPass_LinkClicked

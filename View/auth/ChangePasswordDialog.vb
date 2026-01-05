@@ -19,7 +19,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = "Change Password"
+            Me.Text = "Đổi Mật Khẩu"
             Me.Size = New Size(350, 300)
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -29,7 +29,7 @@ Namespace View
             Dim y As Integer = 20
 
             lblOldPass = New Label()
-            lblOldPass.Text = "Old Password:"
+            lblOldPass.Text = "Mật khẩu cũ:"
             lblOldPass.Location = New Point(20, y)
             lblOldPass.AutoSize = True
             Me.Controls.Add(lblOldPass)
@@ -42,7 +42,7 @@ Namespace View
 
             y += 60
             lblNewPass = New Label()
-            lblNewPass.Text = "New Password:"
+            lblNewPass.Text = "Mật khẩu mới:"
             lblNewPass.Location = New Point(20, y)
             lblNewPass.AutoSize = True
             Me.Controls.Add(lblNewPass)
@@ -55,7 +55,7 @@ Namespace View
 
             y += 60
             lblConfirmPass = New Label()
-            lblConfirmPass.Text = "Confirm Password:"
+            lblConfirmPass.Text = "Xác nhận mật khẩu:"
             lblConfirmPass.Location = New Point(20, y)
             lblConfirmPass.AutoSize = True
             Me.Controls.Add(lblConfirmPass)
@@ -68,7 +68,7 @@ Namespace View
 
             y += 60
             btnSave = New Button()
-            btnSave.Text = "Change"
+            btnSave.Text = "Đổi"
             btnSave.Location = New Point(110, y)
             btnSave.Size = New Size(90, 30)
             btnSave.BackColor = Color.DodgerBlue
@@ -78,7 +78,7 @@ Namespace View
             Me.Controls.Add(btnSave)
 
             btnCancel = New Button()
-            btnCancel.Text = "Cancel"
+            btnCancel.Text = "Hủy"
             btnCancel.Location = New Point(210, y)
             btnCancel.Size = New Size(90, 30)
             btnCancel.BackColor = Color.Gray
@@ -93,22 +93,22 @@ Namespace View
 
         Private Sub BtnSave_Click(sender As Object, e As EventArgs)
             If txtOldPass.Text <> Session.CurrentUser.Password Then
-                MessageBox.Show("Old password is incorrect.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show("Mật khẩu cũ không đúng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 Return
             End If
 
             If String.IsNullOrWhiteSpace(txtNewPass.Text) Then
-                MessageBox.Show("New password cannot be empty.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Mật khẩu mới không được để trống.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
             If txtNewPass.Text <> txtConfirmPass.Text Then
-                MessageBox.Show("New passwords do not match.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Mật khẩu mới không khớp.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
             Session.CurrentUser.Password = txtNewPass.Text
-            MessageBox.Show("Password changed successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Đổi mật khẩu thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Me.DialogResult = DialogResult.OK
             Me.Close()
         End Sub

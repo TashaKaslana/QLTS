@@ -80,27 +80,27 @@ Namespace View
         pnlSidebar.Controls.Add(pnlMenu)
 
         ' Menu Buttons
-        btnProfile = CreateMenuButton("Profile")
+        btnProfile = CreateMenuButton("Hồ Sơ")
         AddHandler btnProfile.Click, AddressOf BtnProfile_Click
         pnlMenu.Controls.Add(btnProfile)
 
-        btnUsers = CreateMenuButton("User Management")
+        btnUsers = CreateMenuButton("Quản Lý Người Dùng")
         AddHandler btnUsers.Click, AddressOf BtnUsers_Click
         pnlMenu.Controls.Add(btnUsers)
 
-        btnAssets = CreateMenuButton("Assets")
+        btnAssets = CreateMenuButton("Tài Sản")
         AddHandler btnAssets.Click, AddressOf BtnAssets_Click
         pnlMenu.Controls.Add(btnAssets)
 
-        btnDepartments = CreateMenuButton("Departments")
+        btnDepartments = CreateMenuButton("Phòng Ban")
         AddHandler btnDepartments.Click, AddressOf BtnDepartments_Click
         pnlMenu.Controls.Add(btnDepartments)
 
-        btnStatistics = CreateMenuButton("Statistics")
+        btnStatistics = CreateMenuButton("Thống Kê")
         AddHandler btnStatistics.Click, AddressOf BtnStatistics_Click
         pnlMenu.Controls.Add(btnStatistics)
 
-        btnLogout = CreateMenuButton("Logout")
+        btnLogout = CreateMenuButton("Đăng Xuất")
         btnLogout.Location = New Point(10, Me.ClientSize.Height - 60) ' Keep logout fixed at bottom
         btnLogout.Anchor = AnchorStyles.Bottom Or AnchorStyles.Left
         btnLogout.BackColor = Color.IndianRed

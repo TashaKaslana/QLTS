@@ -20,7 +20,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = "Edit Profile"
+            Me.Text = "Chỉnh Sửa Hồ Sơ"
             Me.Size = New Size(350, 350) ' Increased height
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -28,7 +28,7 @@ Namespace View
             Me.MinimizeBox = False
 
             lblFullName = New Label()
-            lblFullName.Text = "Full Name:"
+            lblFullName.Text = "Họ và tên:"
             lblFullName.Location = New Point(20, 20)
             lblFullName.AutoSize = True
             Me.Controls.Add(lblFullName)
@@ -52,7 +52,7 @@ Namespace View
 
             y += 60
             lblPhone = New Label()
-            lblPhone.Text = "Phone Number:"
+            lblPhone.Text = "Số điện thoại:"
             lblPhone.Location = New Point(20, y)
             lblPhone.AutoSize = True
             Me.Controls.Add(lblPhone)
@@ -64,7 +64,7 @@ Namespace View
 
             y += 60
             btnSave = New Button()
-            btnSave.Text = "Save"
+            btnSave.Text = "Lưu"
             btnSave.Location = New Point(110, y)
             btnSave.Size = New Size(90, 30)
             btnSave.BackColor = Color.DodgerBlue
@@ -74,7 +74,7 @@ Namespace View
             Me.Controls.Add(btnSave)
 
             btnCancel = New Button()
-            btnCancel.Text = "Cancel"
+            btnCancel.Text = "Hủy"
             btnCancel.Location = New Point(210, y)
             btnCancel.Size = New Size(90, 30)
             btnCancel.BackColor = Color.Gray
@@ -95,7 +95,7 @@ Namespace View
 
         Private Sub BtnSave_Click(sender As Object, e As EventArgs)
             If String.IsNullOrWhiteSpace(txtFullName.Text) Then
-                MessageBox.Show("Full Name cannot be empty.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Họ và tên không được để trống.", "Lỗi xác thực", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 

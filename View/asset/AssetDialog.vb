@@ -30,7 +30,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = If(Asset Is Nothing, "Add Asset", "Edit Asset")
+            Me.Text = If(Asset Is Nothing, "Thêm Tài Sản", "Sửa Tài Sản")
             Me.Size = New Size(400, 520)
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -41,32 +41,32 @@ Namespace View
             Dim y As Integer = 30
             Dim w As Integer = 320
 
-            lblName = New Label() With {.Text = "Asset Name:", .Location = New Point(x, y), .AutoSize = True}
+            lblName = New Label() With {.Text = "Tên Tài Sản:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblName)
             txtName = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25)}
             Me.Controls.Add(txtName)
 
             y += 60
-            lblDesc = New Label() With {.Text = "Description:", .Location = New Point(x, y), .AutoSize = True}
+            lblDesc = New Label() With {.Text = "Mô tả:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblDesc)
             txtDesc = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25)}
             Me.Controls.Add(txtDesc)
 
             y += 60
-            lblPrice = New Label() With {.Text = "Price:", .Location = New Point(x, y), .AutoSize = True}
+            lblPrice = New Label() With {.Text = "Giá:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblPrice)
             txtPrice = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25)}
             Me.Controls.Add(txtPrice)
 
             y += 60
-            lblStatus = New Label() With {.Text = "Status:", .Location = New Point(x, y), .AutoSize = True}
+            lblStatus = New Label() With {.Text = "Trạng thái:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblStatus)
             cboStatus = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .DropDownStyle = ComboBoxStyle.DropDownList}
-            cboStatus.Items.AddRange(New String() {"Active", "Broken", "Maintenance", "Liquidated"})
+            cboStatus.Items.AddRange(New String() {"Hoạt động", "Hỏng", "Bảo trì", "Thanh lý"})
             Me.Controls.Add(cboStatus)
 
             y += 60
-            lblDept = New Label() With {.Text = "Department:", .Location = New Point(x, y), .AutoSize = True}
+            lblDept = New Label() With {.Text = "Phòng ban:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblDept)
             cboDept = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .DropDownStyle = ComboBoxStyle.DropDownList}
             ' Bind Departments
@@ -76,23 +76,23 @@ Namespace View
             Me.Controls.Add(cboDept)
 
             y += 60
-            lblUser = New Label() With {.Text = "Owner (User):", .Location = New Point(x, y), .AutoSize = True}
+            lblUser = New Label() With {.Text = "Người sở hữu:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblUser)
             cboUser = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .DropDownStyle = ComboBoxStyle.DropDownList}
             ' Bind Users
             Dim users = MockRepository.Users.ToList()
-            users.Insert(0, New User() With {.Id = -1, .Username = "-- None --"})
+            users.Insert(0, New User() With {.Id = -1, .Username = "-- Không có --"})
             cboUser.DataSource = users
             cboUser.DisplayMember = "Username"
             cboUser.ValueMember = "Id"
             Me.Controls.Add(cboUser)
 
             y += 60
-            btnSave = New Button() With {.Text = "Save", .Location = New Point(x + 60, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnSave = New Button() With {.Text = "Lưu", .Location = New Point(x + 60, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnSave.Click, AddressOf BtnSave_Click
             Me.Controls.Add(btnSave)
 
-            btnCancel = New Button() With {.Text = "Cancel", .Location = New Point(x + 160, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnCancel = New Button() With {.Text = "Hủy", .Location = New Point(x + 160, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnCancel.Click, AddressOf BtnCancel_Click
             Me.Controls.Add(btnCancel)
 
@@ -117,13 +117,13 @@ Namespace View
 
         Private Sub BtnSave_Click(sender As Object, e As EventArgs)
             If String.IsNullOrWhiteSpace(txtName.Text) Then
-                MessageBox.Show("Asset Name is required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Tên tài sản là bắt buộc.", "Lỗi xác thực", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
             Dim price As Decimal
             If Not Decimal.TryParse(txtPrice.Text, price) Then
-                MessageBox.Show("Invalid Price.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Giá không hợp lệ.", "Lỗi xác thực", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 

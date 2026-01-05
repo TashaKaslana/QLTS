@@ -22,7 +22,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = If(Department Is Nothing, "Add Department", "Edit Department")
+            Me.Text = If(Department Is Nothing, "Thêm Phòng Ban", "Sửa Phòng Ban")
             Me.Size = New Size(400, 250)
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -33,23 +33,23 @@ Namespace View
             Dim y As Integer = 30
             Dim w As Integer = 320
 
-            lblName = New Label() With {.Text = "Department Name:", .Location = New Point(x, y), .AutoSize = True}
+            lblName = New Label() With {.Text = "Tên Phòng Ban:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblName)
             txtName = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25)}
             Me.Controls.Add(txtName)
 
             y += 60
-            lblDesc = New Label() With {.Text = "Description:", .Location = New Point(x, y), .AutoSize = True}
+            lblDesc = New Label() With {.Text = "Mô tả:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblDesc)
             txtDesc = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25)}
             Me.Controls.Add(txtDesc)
 
             y += 60
-            btnSave = New Button() With {.Text = "Save", .Location = New Point(x + 60, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnSave = New Button() With {.Text = "Lưu", .Location = New Point(x + 60, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnSave.Click, AddressOf BtnSave_Click
             Me.Controls.Add(btnSave)
 
-            btnCancel = New Button() With {.Text = "Cancel", .Location = New Point(x + 160, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnCancel = New Button() With {.Text = "Hủy", .Location = New Point(x + 160, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnCancel.Click, AddressOf BtnCancel_Click
             Me.Controls.Add(btnCancel)
 
@@ -66,7 +66,7 @@ Namespace View
 
         Private Sub BtnSave_Click(sender As Object, e As EventArgs)
             If String.IsNullOrWhiteSpace(txtName.Text) Then
-                MessageBox.Show("Department Name is required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Tên phòng ban là bắt buộc.", "Lỗi xác thực", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 

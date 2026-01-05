@@ -26,7 +26,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = "Bulk Edit Users"
+            Me.Text = "Sửa Nhiều Người Dùng"
             Me.Size = New Size(350, 300) ' Increased height
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -38,7 +38,7 @@ Namespace View
             Dim w As Integer = 200
 
             ' Role
-            chkRole = New CheckBox() With {.Text = "Update Role", .Location = New Point(x, y), .AutoSize = True}
+            chkRole = New CheckBox() With {.Text = "Cập nhật Vai trò", .Location = New Point(x, y), .AutoSize = True}
             AddHandler chkRole.CheckedChanged, Sub(s, e) cmbRole.Enabled = chkRole.Checked
             Me.Controls.Add(chkRole)
 
@@ -50,23 +50,23 @@ Namespace View
             y += 80 ' Increased spacing
 
             ' Status
-            chkStatus = New CheckBox() With {.Text = "Update Status", .Location = New Point(x, y), .AutoSize = True}
+            chkStatus = New CheckBox() With {.Text = "Cập nhật Trạng thái", .Location = New Point(x, y), .AutoSize = True}
             AddHandler chkStatus.CheckedChanged, Sub(s, e) cmbStatus.Enabled = chkStatus.Checked
             Me.Controls.Add(chkStatus)
 
             cmbStatus = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .Enabled = False, .DropDownStyle = ComboBoxStyle.DropDownList}
-            cmbStatus.Items.AddRange(New String() {"Active", "Inactive", "Locked"})
+            cmbStatus.Items.AddRange(New String() {"Hoạt động", "Không hoạt động", "Đã khóa"})
             cmbStatus.SelectedIndex = 0
             Me.Controls.Add(cmbStatus)
 
             y += 80 ' Increased spacing
 
             ' Buttons
-            btnSave = New Button() With {.Text = "Save", .Location = New Point(x, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnSave = New Button() With {.Text = "Lưu", .Location = New Point(x, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnSave.Click, AddressOf BtnSave_Click
             Me.Controls.Add(btnSave)
 
-            btnCancel = New Button() With {.Text = "Cancel", .Location = New Point(x + 120, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnCancel = New Button() With {.Text = "Hủy", .Location = New Point(x + 120, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnCancel.Click, AddressOf BtnCancel_Click
             Me.Controls.Add(btnCancel)
 
@@ -76,7 +76,7 @@ Namespace View
 
         Private Sub BtnSave_Click(sender As Object, e As EventArgs)
             If Not chkRole.Checked AndAlso Not chkStatus.Checked Then
-                MessageBox.Show("Please select at least one field to update.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Vui lòng chọn ít nhất một trường để cập nhật.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 

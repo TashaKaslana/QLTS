@@ -16,7 +16,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = "Forgot Password - QLTS"
+            Me.Text = "Quên Mật Khẩu - QLTS"
             Me.Size = New Size(400, 250)
             Me.StartPosition = FormStartPosition.CenterScreen
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -24,7 +24,7 @@ Namespace View
             Me.MinimizeBox = False
 
             lblTitle = New Label()
-            lblTitle.Text = "PASSWORD RECOVERY"
+            lblTitle.Text = "KHÔI PHỤC MẬT KHẨU"
             lblTitle.Font = New Font("Segoe UI", 14, FontStyle.Bold)
             lblTitle.TextAlign = ContentAlignment.MiddleCenter
             lblTitle.Location = New Point(0, 20)
@@ -32,7 +32,7 @@ Namespace View
             Me.Controls.Add(lblTitle)
 
             lblInstruction = New Label()
-            lblInstruction.Text = "Enter your username to reset password."
+            lblInstruction.Text = "Nhập tên đăng nhập để đặt lại mật khẩu."
             lblInstruction.TextAlign = ContentAlignment.MiddleCenter
             lblInstruction.Location = New Point(0, 50)
             lblInstruction.Size = New Size(400, 20)
@@ -42,7 +42,7 @@ Namespace View
             Dim y As Integer = 90
 
             lblUsername = New Label()
-            lblUsername.Text = "Username:"
+            lblUsername.Text = "Tên đăng nhập:"
             lblUsername.Location = New Point(x, y)
             lblUsername.AutoSize = True
             Me.Controls.Add(lblUsername)
@@ -54,7 +54,7 @@ Namespace View
 
             y += 60
             btnReset = New Button()
-            btnReset.Text = "Reset Password"
+            btnReset.Text = "Đặt lại mật khẩu"
             btnReset.Location = New Point(x, y)
             btnReset.Size = New Size(130, 35)
             btnReset.BackColor = Color.Orange
@@ -64,7 +64,7 @@ Namespace View
             Me.Controls.Add(btnReset)
 
             btnCancel = New Button()
-            btnCancel.Text = "Cancel"
+            btnCancel.Text = "Hủy"
             btnCancel.Location = New Point(x + 150, y)
             btnCancel.Size = New Size(130, 35)
             btnCancel.BackColor = Color.Gray
@@ -80,10 +80,10 @@ Namespace View
 
             If user IsNot Nothing Then
                 ' Mock reset
-                MessageBox.Show($"Password reset link has been sent to the email associated with {username}." & vbCrLf & "(Mock: Password is still '" & user.Password & "')", "Email Sent", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show($"Liên kết đặt lại mật khẩu đã được gửi đến email liên kết với {username}." & vbCrLf & "(Mock: Mật khẩu vẫn là '" & user.Password & "')", "Đã gửi email", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Me.Close()
             Else
-                MessageBox.Show("Username not found.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show("Không tìm thấy tên đăng nhập.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End If
         End Sub
 

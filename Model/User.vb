@@ -7,7 +7,7 @@ Namespace Model
     Public Property Email As String
     Public Property PhoneNumber As String
     Public Property Role As String ' "Admin" or "Client"
-    Public Property Status As String = "Active" ' "Active", "Inactive", "Locked"
+    Public Property Status As String = "Hoạt động" ' "Hoạt động", "Không hoạt động", "Đã khóa"
     Public Property AvatarPath As String
     Public Property DepartmentId As Integer?
     Public Property DepartmentName As String

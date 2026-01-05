@@ -24,7 +24,7 @@ Private txtSearch As TextBox
         Me.Padding = New Padding(10)
 
         lblTitle = New Label()
-        lblTitle.Text = "User Management"
+        lblTitle.Text = "Quản Lý Người Dùng"
         lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
         lblTitle.Location = New Point(10, 10)
         lblTitle.AutoSize = True
@@ -34,7 +34,7 @@ Private txtSearch As TextBox
         txtSearch = New TextBox()
         txtSearch.Location = New Point(10, 62)
         txtSearch.Size = New Size(200, 25)
-        txtSearch.PlaceholderText = "Search by Username/Name..."
+        txtSearch.PlaceholderText = "Tìm kiếm theo Tên đăng nhập/Tên..."
         AddHandler txtSearch.KeyDown, Sub(s, e)
                                           If e.KeyCode = Keys.Enter Then
                                               btnSearch.PerformClick()
@@ -44,7 +44,7 @@ Private txtSearch As TextBox
         Me.Controls.Add(txtSearch)
 
         btnSearch = New Button()
-        btnSearch.Text = "Search"
+        btnSearch.Text = "Tìm kiếm"
         btnSearch.Location = New Point(220, 60)
         btnSearch.Size = New Size(80, 30)
         btnSearch.BackColor = Color.DodgerBlue
@@ -54,12 +54,12 @@ Private txtSearch As TextBox
         Me.Controls.Add(btnSearch)
 
         ' Buttons (Right Aligned)
-        Dim btnWidth As Integer = 100
+        Dim btnWidth As Integer = 120
         Dim spacing As Integer = 10
         Dim startX As Integer = Me.ClientSize.Width - (btnWidth * 3 + spacing * 2) - 20
 
         btnAdd = New Button()
-        btnAdd.Text = "Add User"
+        btnAdd.Text = "Thêm Người Dùng"
         btnAdd.Location = New Point(startX, 60)
         btnAdd.Size = New Size(btnWidth, 30)
         btnAdd.BackColor = Color.SeaGreen
@@ -70,7 +70,7 @@ Private txtSearch As TextBox
         Me.Controls.Add(btnAdd)
 
         btnEdit = New Button()
-        btnEdit.Text = "Edit User"
+        btnEdit.Text = "Sửa Người Dùng"
         btnEdit.Location = New Point(startX + btnWidth + spacing, 60)
         btnEdit.Size = New Size(btnWidth, 30)
         btnEdit.BackColor = Color.Orange
@@ -81,7 +81,7 @@ Private txtSearch As TextBox
         Me.Controls.Add(btnEdit)
 
         btnDelete = New Button()
-        btnDelete.Text = "Delete User"
+        btnDelete.Text = "Xóa Người Dùng"
         btnDelete.Location = New Point(startX + (btnWidth + spacing) * 2, 60)
         btnDelete.Size = New Size(btnWidth, 30)
         btnDelete.BackColor = Color.IndianRed
@@ -139,7 +139,7 @@ Private txtSearch As TextBox
         If dgvUsers.Columns("AvatarPath") IsNot Nothing Then dgvUsers.Columns("AvatarPath").Visible = False
         
         If dgvUsers.Columns("DepartmentName") Is Nothing Then
-            dgvUsers.Columns.Add("DepartmentName", "Department")
+            dgvUsers.Columns.Add("DepartmentName", "Phòng Ban")
             dgvUsers.Columns("DepartmentName").DataPropertyName = "DepartmentName"
             dgvUsers.Columns("DepartmentName").ReadOnly = True
         End If
@@ -149,7 +149,7 @@ Private txtSearch As TextBox
             Dim dlg As New UserDialog()
             If dlg.ShowDialog() = DialogResult.OK Then
                 LoadData()
-                MessageBox.Show("User added successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("Thêm người dùng thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
         End Sub
 
@@ -169,7 +169,7 @@ Private txtSearch As TextBox
             End If
 
             If selectedUsers.Count = 0 Then
-                MessageBox.Show("Please select at least one user to edit.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Vui lòng chọn ít nhất một người dùng để sửa.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
@@ -178,7 +178,7 @@ Private txtSearch As TextBox
                 Dim dlg As New UserDialog(selectedUsers(0))
                 If dlg.ShowDialog() = DialogResult.OK Then
                     LoadData()
-                    MessageBox.Show("User updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    MessageBox.Show("Cập nhật người dùng thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 End If
             Else
                 ' Bulk Edit
@@ -189,7 +189,7 @@ Private txtSearch As TextBox
                         If dlg.ShouldUpdateStatus Then user.Status = dlg.SelectedStatus
                     Next
                     LoadData()
-                    MessageBox.Show($"Updated {selectedUsers.Count} users successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    MessageBox.Show($"Cập nhật {selectedUsers.Count} người dùng thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 End If
             End If
         End Sub
@@ -210,15 +210,15 @@ Private txtSearch As TextBox
             End If
 
             If selectedUsers.Count = 0 Then
-                MessageBox.Show("Please select at least one user to delete.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Vui lòng chọn ít nhất một người dùng để xóa.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
-            If MessageBox.Show($"Are you sure you want to delete {selectedUsers.Count} user(s)?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+            If MessageBox.Show($"Bạn có chắc chắn muốn xóa {selectedUsers.Count} người dùng không?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
                 Dim deletedCount As Integer = 0
                 For Each user In selectedUsers
                     If user.Id = Session.CurrentUser.Id Then
-                        MessageBox.Show($"Skipping deletion of current user '{user.Username}'.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        MessageBox.Show($"Bỏ qua việc xóa người dùng hiện tại '{user.Username}'.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                         Continue For
                     End If
                     MockRepository.Users.Remove(user)
@@ -227,7 +227,7 @@ Private txtSearch As TextBox
                 LoadData()
                 
                 If deletedCount > 0 Then
-                    MessageBox.Show($"{deletedCount} user(s) deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    MessageBox.Show($"Xóa {deletedCount} người dùng thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 End If
             End If
         End Sub

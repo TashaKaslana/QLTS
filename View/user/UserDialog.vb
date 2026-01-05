@@ -30,7 +30,7 @@ Namespace View
         End Sub
 
         Private Sub InitializeComponent()
-            Me.Text = If(User Is Nothing, "Add User", "Edit User")
+            Me.Text = If(User Is Nothing, "Thêm Người Dùng", "Sửa Người Dùng")
             Me.Size = New Size(400, 500)
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
@@ -41,19 +41,19 @@ Namespace View
             Dim y As Integer = 30
             Dim w As Integer = 320
 
-            lblUsername = New Label() With {.Text = "Username:", .Location = New Point(x, y), .AutoSize = True}
+            lblUsername = New Label() With {.Text = "Tên đăng nhập:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblUsername)
             txtUsername = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25)}
             Me.Controls.Add(txtUsername)
 
             y += 60
-            lblPassword = New Label() With {.Text = "Password:", .Location = New Point(x, y), .AutoSize = True}
+            lblPassword = New Label() With {.Text = "Mật khẩu:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblPassword)
             txtPassword = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .UseSystemPasswordChar = True}
             Me.Controls.Add(txtPassword)
 
             y += 60
-            lblFullName = New Label() With {.Text = "Full Name:", .Location = New Point(x, y), .AutoSize = True}
+            lblFullName = New Label() With {.Text = "Họ và tên:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblFullName)
             txtFullName = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25)}
             Me.Controls.Add(txtFullName)
@@ -65,24 +65,24 @@ Namespace View
             Me.Controls.Add(txtEmail)
 
             y += 60
-            lblPhone = New Label() With {.Text = "Phone:", .Location = New Point(x, y), .AutoSize = True}
+            lblPhone = New Label() With {.Text = "Số điện thoại:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblPhone)
             txtPhone = New TextBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25)}
             Me.Controls.Add(txtPhone)
 
             y += 60
-            lblRole = New Label() With {.Text = "Role:", .Location = New Point(x, y), .AutoSize = True}
+            lblRole = New Label() With {.Text = "Vai trò:", .Location = New Point(x, y), .AutoSize = True}
             Me.Controls.Add(lblRole)
             cboRole = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .DropDownStyle = ComboBoxStyle.DropDownList}
             cboRole.Items.AddRange(New String() {"Admin", "Client"})
             Me.Controls.Add(cboRole)
 
             y += 60
-            btnSave = New Button() With {.Text = "Save", .Location = New Point(x + 60, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnSave = New Button() With {.Text = "Lưu", .Location = New Point(x + 60, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnSave.Click, AddressOf BtnSave_Click
             Me.Controls.Add(btnSave)
 
-            btnCancel = New Button() With {.Text = "Cancel", .Location = New Point(x + 160, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnCancel = New Button() With {.Text = "Hủy", .Location = New Point(x + 160, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnCancel.Click, AddressOf BtnCancel_Click
             Me.Controls.Add(btnCancel)
 
@@ -106,14 +106,14 @@ Namespace View
 
         Private Sub BtnSave_Click(sender As Object, e As EventArgs)
             If String.IsNullOrWhiteSpace(txtUsername.Text) OrElse String.IsNullOrWhiteSpace(txtPassword.Text) Then
-                MessageBox.Show("Username and Password are required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("Tên đăng nhập và Mật khẩu là bắt buộc.", "Lỗi xác thực", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
             If User Is Nothing Then
                 ' Add New
                 If MockRepository.Users.Any(Function(u) u.Username = txtUsername.Text) Then
-                    MessageBox.Show("Username already exists.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    MessageBox.Show("Tên đăng nhập đã tồn tại.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     Return
                 End If
                 Dim newId = If(MockRepository.Users.Count > 0, MockRepository.Users.Max(Function(u) u.Id) + 1, 1)

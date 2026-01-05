@@ -20,11 +20,11 @@ Namespace View
 
         crud = New CrudControl()
         crud.Dock = DockStyle.Fill
-        crud.Title = "Asset Management"
-        crud.SearchPlaceholder = "Search by Name..."
-        crud.AddButtonText = "Add Asset"
-        crud.EditButtonText = "Edit Asset"
-        crud.DeleteButtonText = "Delete Asset"
+        crud.Title = "Quản Lý Tài Sản"
+        crud.SearchPlaceholder = "Tìm kiếm theo tên..."
+        crud.AddButtonText = "Thêm Tài Sản"
+        crud.EditButtonText = "Sửa Tài Sản"
+        crud.DeleteButtonText = "Xóa Tài Sản"
 
         AddHandler crud.Search, AddressOf OnSearch
         AddHandler crud.AddItem, AddressOf BtnAdd_Click
@@ -87,17 +87,17 @@ Namespace View
         Next
         
         If crud.Grid.Columns("DepartmentName") Is Nothing Then
-            crud.Grid.Columns.Add("DepartmentName", "Department")
+            crud.Grid.Columns.Add("DepartmentName", "Phòng Ban")
             crud.Grid.Columns("DepartmentName").DataPropertyName = "DepartmentName"
             crud.Grid.Columns("DepartmentName").ReadOnly = True
         End If
 
         If crud.Grid.Columns("UserName") Is Nothing Then
-            crud.Grid.Columns.Add("UserName", "Owner")
+            crud.Grid.Columns.Add("UserName", "Người Sở Hữu")
             crud.Grid.Columns("UserName").DataPropertyName = "UserName"
             crud.Grid.Columns("UserName").ReadOnly = True
         Else
-            crud.Grid.Columns("UserName").HeaderText = "Owner"
+            crud.Grid.Columns("UserName").HeaderText = "Người Sở Hữu"
         End If
         
         If crud.Grid.Columns("DepartmentId") IsNot Nothing Then crud.Grid.Columns("DepartmentId").Visible = False
@@ -108,7 +108,7 @@ Namespace View
         Dim dlg As New AssetDialog()
         If dlg.ShowDialog() = DialogResult.OK Then
             LoadData()
-            MessageBox.Show("Asset added successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Thêm tài sản thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
         End If
     End Sub
 
@@ -116,7 +116,7 @@ Namespace View
         Dim selectedAssets = crud.GetSelectedItems(Of Asset)()
 
         If selectedAssets.Count = 0 Then
-            MessageBox.Show("Please select at least one asset to edit.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Vui lòng chọn ít nhất một tài sản để sửa.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
@@ -124,7 +124,7 @@ Namespace View
             Dim dlg As New AssetDialog(selectedAssets(0))
             If dlg.ShowDialog() = DialogResult.OK Then
                 LoadData()
-                MessageBox.Show("Asset updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("Cập nhật tài sản thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
         Else
             ' Bulk Edit
@@ -135,7 +135,7 @@ Namespace View
                     If dlg.ShouldUpdateDepartment Then asset.DepartmentId = dlg.SelectedDepartmentId
                 Next
                 LoadData()
-                MessageBox.Show($"Updated {selectedAssets.Count} assets successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show($"Cập nhật {selectedAssets.Count} tài sản thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
         End If
     End Sub
@@ -144,16 +144,16 @@ Namespace View
         Dim selectedAssets = crud.GetSelectedItems(Of Asset)()
 
         If selectedAssets.Count = 0 Then
-            MessageBox.Show("Please select at least one asset to delete.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Vui lòng chọn ít nhất một tài sản để xóa.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
-        If MessageBox.Show($"Are you sure you want to delete {selectedAssets.Count} asset(s)?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+        If MessageBox.Show($"Bạn có chắc chắn muốn xóa {selectedAssets.Count} tài sản không?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
             For Each asset In selectedAssets
                 MockRepository.Assets.Remove(asset)
             Next
             LoadData()
-            MessageBox.Show("Asset(s) deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Xóa tài sản thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
         End If
     End Sub
     End Class
