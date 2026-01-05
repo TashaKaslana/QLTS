@@ -1,0 +1,22 @@
+####################################
+# Build results
+####################################
+bin
+obj/
+log/
+debug/
+release/
+x64/
+x86/
+[Aa]ny[Cc][Pp][Uu]/
+[Aa]rm*/
+AppPackages/
+
+####################################
+# NuGet
+####################################
+packages/
+*.nupkg
+*.snupkg
+.nuget/
+.nuget/packages/
