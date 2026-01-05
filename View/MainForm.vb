@@ -164,8 +164,7 @@ Namespace View
     End Sub
 
     Private Sub BtnUsers_Click(sender As Object, e As EventArgs)
-        ' LoadView(New UserManagementControl())
-        MessageBox.Show("User Management Module")
+        LoadView(New UserManagementControl())
     End Sub
 
     Private Sub BtnLogout_Click(sender As Object, e As EventArgs)
