@@ -215,15 +215,20 @@ Private txtSearch As TextBox
             End If
 
             If MessageBox.Show($"Are you sure you want to delete {selectedUsers.Count} user(s)?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+                Dim deletedCount As Integer = 0
                 For Each user In selectedUsers
                     If user.Id = Session.CurrentUser.Id Then
                         MessageBox.Show($"Skipping deletion of current user '{user.Username}'.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                         Continue For
                     End If
                     MockRepository.Users.Remove(user)
+                    deletedCount += 1
                 Next
                 LoadData()
-                MessageBox.Show("User(s) deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                
+                If deletedCount > 0 Then
+                    MessageBox.Show($"{deletedCount} user(s) deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                End If
             End If
         End Sub
     End Class

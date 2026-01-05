@@ -6,6 +6,7 @@ Namespace View
     Inherits Form
 
     Private pnlSidebar As Panel
+    Private pnlMenu As FlowLayoutPanel
     Private pnlContent As Panel
     Private picAvatar As PictureBox
     Private lblUserName As Label
@@ -69,36 +70,38 @@ Namespace View
         lblUserName.Font = New Font("Segoe UI", 12, FontStyle.Bold)
         pnlSidebar.Controls.Add(lblUserName)
 
+        ' Menu Container
+        pnlMenu = New FlowLayoutPanel()
+        pnlMenu.Location = New Point(0, 180)
+        pnlMenu.Size = New Size(250, Me.ClientSize.Height - 180 - 60)
+        pnlMenu.FlowDirection = FlowDirection.TopDown
+        pnlMenu.WrapContents = False
+        pnlMenu.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
+        pnlSidebar.Controls.Add(pnlMenu)
+
         ' Menu Buttons
-        Dim yPos As Integer = 180
-        Dim spacing As Integer = 55 ' Increased spacing for better layout
-        
-        btnProfile = CreateMenuButton("Profile", yPos)
+        btnProfile = CreateMenuButton("Profile")
         AddHandler btnProfile.Click, AddressOf BtnProfile_Click
-        pnlSidebar.Controls.Add(btnProfile)
-        yPos += spacing
+        pnlMenu.Controls.Add(btnProfile)
 
-        btnUsers = CreateMenuButton("User Management", yPos)
+        btnUsers = CreateMenuButton("User Management")
         AddHandler btnUsers.Click, AddressOf BtnUsers_Click
-        pnlSidebar.Controls.Add(btnUsers)
-        yPos += spacing
+        pnlMenu.Controls.Add(btnUsers)
 
-        btnAssets = CreateMenuButton("Assets", yPos)
+        btnAssets = CreateMenuButton("Assets")
         AddHandler btnAssets.Click, AddressOf BtnAssets_Click
-        pnlSidebar.Controls.Add(btnAssets)
-        yPos += spacing
+        pnlMenu.Controls.Add(btnAssets)
 
-        btnDepartments = CreateMenuButton("Departments", yPos)
+        btnDepartments = CreateMenuButton("Departments")
         AddHandler btnDepartments.Click, AddressOf BtnDepartments_Click
-        pnlSidebar.Controls.Add(btnDepartments)
-        yPos += spacing
+        pnlMenu.Controls.Add(btnDepartments)
 
-        btnStatistics = CreateMenuButton("Statistics", yPos)
+        btnStatistics = CreateMenuButton("Statistics")
         AddHandler btnStatistics.Click, AddressOf BtnStatistics_Click
-        pnlSidebar.Controls.Add(btnStatistics)
-        yPos += spacing
+        pnlMenu.Controls.Add(btnStatistics)
 
-        btnLogout = CreateMenuButton("Logout", Me.ClientSize.Height - 60)
+        btnLogout = CreateMenuButton("Logout")
+        btnLogout.Location = New Point(10, Me.ClientSize.Height - 60) ' Keep logout fixed at bottom
         btnLogout.Anchor = AnchorStyles.Bottom Or AnchorStyles.Left
         btnLogout.BackColor = Color.IndianRed
         AddHandler btnLogout.Click, AddressOf BtnLogout_Click
@@ -106,11 +109,11 @@ Namespace View
 
     End Sub
 
-    Private Function CreateMenuButton(text As String, y As Integer) As Button
+    Private Function CreateMenuButton(text As String) As Button
         Dim btn As New Button()
         btn.Text = text
-        btn.Location = New Point(10, y)
         btn.Size = New Size(230, 45) ' Increased height
+        btn.Margin = New Padding(10, 5, 10, 5)
         btn.FlatStyle = FlatStyle.Flat
         btn.FlatAppearance.BorderSize = 0
         btn.BackColor = Color.FromArgb(60, 60, 65)
@@ -135,8 +138,8 @@ Namespace View
         
         If role = "Client" Then
             btnUsers.Visible = False
-            ' Department management is optional for user, let's say disabled for now as per doc hint
-            btnDepartments.Visible = False 
+            btnStatistics.Visible = False
+            btnDepartments.Visible = True
         End If
     End Sub
 

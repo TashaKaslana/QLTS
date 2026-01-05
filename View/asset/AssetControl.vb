@@ -1,18 +1,12 @@
 Imports QLTS.Repository
 Imports QLTS.Model
+Imports QLTS.View.Shared
 
 Namespace View
     Public Class AssetControl
     Inherits UserControl
 
-    Private dgvAssets As DataGridView
-    Private lblTitle As Label
-    Private btnAdd As Button
-    Private btnEdit As Button
-    Private btnDelete As Button
-
-    Private txtSearch As TextBox
-    Private btnSearch As Button
+    Private crud As CrudControl
 
     Public Sub New()
         InitializeComponent()
@@ -22,109 +16,53 @@ Namespace View
 
     Private Sub InitializeComponent()
         Me.BackColor = Color.White
-        Me.Padding = New Padding(10)
+        Me.Dock = DockStyle.Fill
 
-        lblTitle = New Label()
-        lblTitle.Text = "Asset Management"
-        lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
-        lblTitle.Location = New Point(10, 10)
-        lblTitle.AutoSize = True
-        Me.Controls.Add(lblTitle)
+        crud = New CrudControl()
+        crud.Dock = DockStyle.Fill
+        crud.Title = "Asset Management"
+        crud.SearchPlaceholder = "Search by Name..."
+        crud.AddButtonText = "Add Asset"
+        crud.EditButtonText = "Edit Asset"
+        crud.DeleteButtonText = "Delete Asset"
 
-        ' Search
-        txtSearch = New TextBox()
-        txtSearch.Location = New Point(10, 62)
-        txtSearch.Size = New Size(200, 25)
-        txtSearch.PlaceholderText = "Search by Name..."
-        AddHandler txtSearch.KeyDown, Sub(s, e)
-                                          If e.KeyCode = Keys.Enter Then
-                                              btnSearch.PerformClick()
-                                              e.SuppressKeyPress = True
-                                          End If
-                                      End Sub
-        Me.Controls.Add(txtSearch)
+        AddHandler crud.Search, AddressOf OnSearch
+        AddHandler crud.AddItem, AddressOf BtnAdd_Click
+        AddHandler crud.EditItem, AddressOf BtnEdit_Click
+        AddHandler crud.DeleteItem, AddressOf BtnDelete_Click
 
-        btnSearch = New Button()
-        btnSearch.Text = "Search"
-        btnSearch.Location = New Point(220, 60)
-        btnSearch.Size = New Size(80, 30)
-        btnSearch.BackColor = Color.DodgerBlue
-        btnSearch.ForeColor = Color.White
-        btnSearch.FlatStyle = FlatStyle.Flat
-        AddHandler btnSearch.Click, Sub(s, e) LoadData(txtSearch.Text)
-        Me.Controls.Add(btnSearch)
-
-        ' Buttons (Right Aligned)
-        Dim btnWidth As Integer = 100
-        Dim spacing As Integer = 10
-        Dim startX As Integer = Me.ClientSize.Width - (btnWidth * 3 + spacing * 2) - 20
-
-        btnAdd = New Button()
-        btnAdd.Text = "Add Asset"
-        btnAdd.Location = New Point(startX, 60)
-        btnAdd.Size = New Size(btnWidth, 30)
-        btnAdd.BackColor = Color.SeaGreen
-        btnAdd.ForeColor = Color.White
-        btnAdd.FlatStyle = FlatStyle.Flat
-        btnAdd.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        AddHandler btnAdd.Click, AddressOf BtnAdd_Click
-        Me.Controls.Add(btnAdd)
-
-        btnEdit = New Button()
-        btnEdit.Text = "Edit Asset"
-        btnEdit.Location = New Point(startX + btnWidth + spacing, 60)
-        btnEdit.Size = New Size(btnWidth, 30)
-        btnEdit.BackColor = Color.Orange
-        btnEdit.ForeColor = Color.White
-        btnEdit.FlatStyle = FlatStyle.Flat
-        btnEdit.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        AddHandler btnEdit.Click, AddressOf BtnEdit_Click
-        Me.Controls.Add(btnEdit)
-
-        btnDelete = New Button()
-        btnDelete.Text = "Delete Asset"
-        btnDelete.Location = New Point(startX + (btnWidth + spacing) * 2, 60)
-        btnDelete.Size = New Size(btnWidth, 30)
-        btnDelete.BackColor = Color.IndianRed
-        btnDelete.ForeColor = Color.White
-        btnDelete.FlatStyle = FlatStyle.Flat
-        btnDelete.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        AddHandler btnDelete.Click, AddressOf BtnDelete_Click
-        Me.Controls.Add(btnDelete)
-
-        dgvAssets = New DataGridView()
-        dgvAssets.Location = New Point(10, 100)
-        dgvAssets.Size = New Size(Me.ClientSize.Width - 20, Me.ClientSize.Height - 110)
-        dgvAssets.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right Or AnchorStyles.Bottom
-        dgvAssets.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-        dgvAssets.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        dgvAssets.MultiSelect = True
-        dgvAssets.ReadOnly = False
-        dgvAssets.AllowUserToAddRows = False
-        dgvAssets.RowHeadersVisible = False
-        Me.Controls.Add(dgvAssets)
+        Me.Controls.Add(crud)
     End Sub
 
     Private Sub ApplyPermissions()
-        If Session.CurrentUser.Role = "Client" Then
-            btnAdd.Visible = False
-            btnEdit.Visible = False
-            btnDelete.Visible = False
-        End If
+        ' Client still has permission to add/edit/delete their own assets
+        ' If Session.CurrentUser.Role = "Client" Then
+        '     crud.IsReadOnly = True
+        ' End If
+    End Sub
+
+    Private Sub OnSearch(keyword As String)
+        LoadData(keyword)
     End Sub
 
     Private Sub LoadData(Optional keyword As String = "")
-        dgvAssets.DataSource = Nothing
-        dgvAssets.Columns.Clear()
+        crud.Grid.DataSource = Nothing
+        crud.Grid.Columns.Clear()
 
         Dim chkCol As New DataGridViewCheckBoxColumn()
         chkCol.Name = "Select"
         chkCol.HeaderText = ""
         chkCol.Width = 30
         chkCol.ReadOnly = False
-        dgvAssets.Columns.Add(chkCol)
+        crud.Grid.Columns.Add(chkCol)
 
         Dim query = MockRepository.Assets.AsEnumerable()
+
+        ' Filter for Client: Only show assets they own
+        If Session.CurrentUser.Role = "Client" Then
+            query = query.Where(Function(a) a.UserId.HasValue AndAlso a.UserId.Value = Session.CurrentUser.Id)
+        End If
+
         If Not String.IsNullOrEmpty(keyword) Then
             query = query.Where(Function(a) a.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
         End If
@@ -142,31 +80,31 @@ Namespace View
             End If
         Next
 
-        dgvAssets.DataSource = assets
+        crud.Grid.DataSource = assets
 
-        For Each col As DataGridViewColumn In dgvAssets.Columns
+        For Each col As DataGridViewColumn In crud.Grid.Columns
             If col.Name <> "Select" Then col.ReadOnly = True
         Next
         
-        If dgvAssets.Columns("DepartmentName") Is Nothing Then
-            dgvAssets.Columns.Add("DepartmentName", "Department")
-            dgvAssets.Columns("DepartmentName").DataPropertyName = "DepartmentName"
-            dgvAssets.Columns("DepartmentName").ReadOnly = True
+        If crud.Grid.Columns("DepartmentName") Is Nothing Then
+            crud.Grid.Columns.Add("DepartmentName", "Department")
+            crud.Grid.Columns("DepartmentName").DataPropertyName = "DepartmentName"
+            crud.Grid.Columns("DepartmentName").ReadOnly = True
         End If
 
-        If dgvAssets.Columns("UserName") Is Nothing Then
-            dgvAssets.Columns.Add("UserName", "Owner")
-            dgvAssets.Columns("UserName").DataPropertyName = "UserName"
-            dgvAssets.Columns("UserName").ReadOnly = True
+        If crud.Grid.Columns("UserName") Is Nothing Then
+            crud.Grid.Columns.Add("UserName", "Owner")
+            crud.Grid.Columns("UserName").DataPropertyName = "UserName"
+            crud.Grid.Columns("UserName").ReadOnly = True
         Else
-            dgvAssets.Columns("UserName").HeaderText = "Owner"
+            crud.Grid.Columns("UserName").HeaderText = "Owner"
         End If
         
-        If dgvAssets.Columns("DepartmentId") IsNot Nothing Then dgvAssets.Columns("DepartmentId").Visible = False
-        If dgvAssets.Columns("UserId") IsNot Nothing Then dgvAssets.Columns("UserId").Visible = False
+        If crud.Grid.Columns("DepartmentId") IsNot Nothing Then crud.Grid.Columns("DepartmentId").Visible = False
+        If crud.Grid.Columns("UserId") IsNot Nothing Then crud.Grid.Columns("UserId").Visible = False
     End Sub
 
-    Private Sub BtnAdd_Click(sender As Object, e As EventArgs)
+    Private Sub BtnAdd_Click()
         Dim dlg As New AssetDialog()
         If dlg.ShowDialog() = DialogResult.OK Then
             LoadData()
@@ -174,19 +112,8 @@ Namespace View
         End If
     End Sub
 
-    Private Sub BtnEdit_Click(sender As Object, e As EventArgs)
-        Dim selectedAssets As New List(Of Asset)
-        For Each row As DataGridViewRow In dgvAssets.Rows
-            If Convert.ToBoolean(row.Cells("Select").Value) = True Then
-                selectedAssets.Add(CType(row.DataBoundItem, Asset))
-            End If
-        Next
-
-        If selectedAssets.Count = 0 Then
-            If dgvAssets.SelectedRows.Count > 0 Then
-                selectedAssets.Add(CType(dgvAssets.SelectedRows(0).DataBoundItem, Asset))
-            End If
-        End If
+    Private Sub BtnEdit_Click()
+        Dim selectedAssets = crud.GetSelectedItems(Of Asset)()
 
         If selectedAssets.Count = 0 Then
             MessageBox.Show("Please select at least one asset to edit.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -213,19 +140,8 @@ Namespace View
         End If
     End Sub
 
-    Private Sub BtnDelete_Click(sender As Object, e As EventArgs)
-        Dim selectedAssets As New List(Of Asset)
-        For Each row As DataGridViewRow In dgvAssets.Rows
-            If Convert.ToBoolean(row.Cells("Select").Value) = True Then
-                selectedAssets.Add(CType(row.DataBoundItem, Asset))
-            End If
-        Next
-
-        If selectedAssets.Count = 0 Then
-            If dgvAssets.SelectedRows.Count > 0 Then
-                selectedAssets.Add(CType(dgvAssets.SelectedRows(0).DataBoundItem, Asset))
-            End If
-        End If
+    Private Sub BtnDelete_Click()
+        Dim selectedAssets = crud.GetSelectedItems(Of Asset)()
 
         If selectedAssets.Count = 0 Then
             MessageBox.Show("Please select at least one asset to delete.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)

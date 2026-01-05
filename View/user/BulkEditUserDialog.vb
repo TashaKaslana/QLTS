@@ -27,7 +27,7 @@ Namespace View
 
         Private Sub InitializeComponent()
             Me.Text = "Bulk Edit Users"
-            Me.Size = New Size(350, 250)
+            Me.Size = New Size(350, 300) ' Increased height
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
             Me.MaximizeBox = False
@@ -47,7 +47,7 @@ Namespace View
             cmbRole.SelectedIndex = 0
             Me.Controls.Add(cmbRole)
 
-            y += 70
+            y += 80 ' Increased spacing
 
             ' Status
             chkStatus = New CheckBox() With {.Text = "Update Status", .Location = New Point(x, y), .AutoSize = True}
@@ -59,14 +59,14 @@ Namespace View
             cmbStatus.SelectedIndex = 0
             Me.Controls.Add(cmbStatus)
 
-            y += 70
+            y += 80 ' Increased spacing
 
             ' Buttons
             btnSave = New Button() With {.Text = "Save", .Location = New Point(x, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnSave.Click, AddressOf BtnSave_Click
             Me.Controls.Add(btnSave)
 
-            btnCancel = New Button() With {.Text = "Cancel", .Location = New Point(x + 110, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
+            btnCancel = New Button() With {.Text = "Cancel", .Location = New Point(x + 120, y), .Size = New Size(90, 35), .BackColor = Color.Gray, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnCancel.Click, AddressOf BtnCancel_Click
             Me.Controls.Add(btnCancel)
 
