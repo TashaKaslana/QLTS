@@ -3,6 +3,7 @@ Imports QLTS.View
 Module Program
     <STAThread>
     Sub Main()
+        Application.SetHighDpiMode(HighDpiMode.SystemAware)
         Application.EnableVisualStyles()
         Application.SetCompatibleTextRenderingDefault(False)
         

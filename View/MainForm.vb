@@ -35,6 +35,7 @@ Namespace View
         Me.Text = "Quản Lý Tài Sản"
         Me.Size = New Size(1024, 768)
         Me.StartPosition = FormStartPosition.CenterScreen
+        Me.WindowState = FormWindowState.Maximized
 
         ' Sidebar
         pnlSidebar = New Panel()
@@ -77,6 +78,11 @@ Namespace View
         pnlSidebar.Controls.Add(btnProfile)
         yPos += spacing
 
+        btnUsers = CreateMenuButton("User Management", yPos)
+        AddHandler btnUsers.Click, AddressOf BtnUsers_Click
+        pnlSidebar.Controls.Add(btnUsers)
+        yPos += spacing
+
         btnAssets = CreateMenuButton("Assets", yPos)
         AddHandler btnAssets.Click, AddressOf BtnAssets_Click
         pnlSidebar.Controls.Add(btnAssets)
@@ -90,11 +96,6 @@ Namespace View
         btnStatistics = CreateMenuButton("Statistics", yPos)
         AddHandler btnStatistics.Click, AddressOf BtnStatistics_Click
         pnlSidebar.Controls.Add(btnStatistics)
-        yPos += spacing
-
-        btnUsers = CreateMenuButton("User Management", yPos)
-        AddHandler btnUsers.Click, AddressOf BtnUsers_Click
-        pnlSidebar.Controls.Add(btnUsers)
         yPos += spacing
 
         btnLogout = CreateMenuButton("Logout", Me.ClientSize.Height - 60)
@@ -154,13 +155,11 @@ Namespace View
     End Sub
 
     Private Sub BtnDepartments_Click(sender As Object, e As EventArgs)
-        ' LoadView(New DepartmentControl())
-        MessageBox.Show("Department Management Module")
+        LoadView(New DepartmentControl())
     End Sub
 
     Private Sub BtnStatistics_Click(sender As Object, e As EventArgs)
-        ' LoadView(New StatisticsControl())
-        MessageBox.Show("Statistics Module")
+        LoadView(New StatisticsControl())
     End Sub
 
     Private Sub BtnUsers_Click(sender As Object, e As EventArgs)

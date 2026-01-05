@@ -18,17 +18,18 @@ Namespace View
 
         Private Sub InitializeComponent()
             Me.BackColor = Color.White
+            Me.Padding = New Padding(10)
 
             lblTitle = New Label()
             lblTitle.Text = "User Management"
             lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
-            lblTitle.Location = New Point(20, 20)
+            lblTitle.Location = New Point(10, 10)
             lblTitle.AutoSize = True
             Me.Controls.Add(lblTitle)
 
             btnAdd = New Button()
             btnAdd.Text = "Add User"
-            btnAdd.Location = New Point(20, 60)
+            btnAdd.Location = New Point(10, 60)
             btnAdd.Size = New Size(100, 30)
             btnAdd.BackColor = Color.SeaGreen
             btnAdd.ForeColor = Color.White
@@ -38,7 +39,7 @@ Namespace View
 
             btnEdit = New Button()
             btnEdit.Text = "Edit User"
-            btnEdit.Location = New Point(130, 60)
+            btnEdit.Location = New Point(120, 60)
             btnEdit.Size = New Size(100, 30)
             btnEdit.BackColor = Color.Orange
             btnEdit.ForeColor = Color.White
@@ -48,7 +49,7 @@ Namespace View
 
             btnDelete = New Button()
             btnDelete.Text = "Delete User"
-            btnDelete.Location = New Point(240, 60)
+            btnDelete.Location = New Point(230, 60)
             btnDelete.Size = New Size(100, 30)
             btnDelete.BackColor = Color.IndianRed
             btnDelete.ForeColor = Color.White
@@ -57,20 +58,35 @@ Namespace View
             Me.Controls.Add(btnDelete)
 
             dgvUsers = New DataGridView()
-            dgvUsers.Location = New Point(20, 100)
-            dgvUsers.Size = New Size(700, 400)
+            dgvUsers.Location = New Point(10, 100)
+            dgvUsers.Size = New Size(Me.ClientSize.Width - 20, Me.ClientSize.Height - 110)
             dgvUsers.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right Or AnchorStyles.Bottom
             dgvUsers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             dgvUsers.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-            dgvUsers.MultiSelect = False
-            dgvUsers.ReadOnly = True
+            dgvUsers.MultiSelect = True
+            dgvUsers.ReadOnly = False
+            dgvUsers.AllowUserToAddRows = False
+            dgvUsers.RowHeadersVisible = False
             Me.Controls.Add(dgvUsers)
         End Sub
 
         Private Sub LoadData()
             dgvUsers.DataSource = Nothing
+            dgvUsers.Columns.Clear()
+
+            Dim chkCol As New DataGridViewCheckBoxColumn()
+            chkCol.Name = "Select"
+            chkCol.HeaderText = ""
+            chkCol.Width = 30
+            chkCol.ReadOnly = False
+            dgvUsers.Columns.Add(chkCol)
+
             dgvUsers.DataSource = MockRepository.Users.ToList() ' Create a copy to refresh
             
+            For Each col As DataGridViewColumn In dgvUsers.Columns
+                If col.Name <> "Select" Then col.ReadOnly = True
+            Next
+
             ' Hide sensitive/unnecessary columns
             If dgvUsers.Columns("Password") IsNot Nothing Then dgvUsers.Columns("Password").Visible = False
             If dgvUsers.Columns("AvatarPath") IsNot Nothing Then dgvUsers.Columns("AvatarPath").Visible = False
@@ -85,36 +101,76 @@ Namespace View
         End Sub
 
         Private Sub BtnEdit_Click(sender As Object, e As EventArgs)
-            If dgvUsers.SelectedRows.Count = 0 Then
-                MessageBox.Show("Please select a user to edit.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Dim selectedUsers As New List(Of User)
+            For Each row As DataGridViewRow In dgvUsers.Rows
+                If Convert.ToBoolean(row.Cells("Select").Value) = True Then
+                    selectedUsers.Add(CType(row.DataBoundItem, User))
+                End If
+            Next
+
+            If selectedUsers.Count = 0 Then
+                ' Fallback to single selection via row header if no checkboxes checked
+                If dgvUsers.SelectedRows.Count > 0 Then
+                    selectedUsers.Add(CType(dgvUsers.SelectedRows(0).DataBoundItem, User))
+                End If
+            End If
+
+            If selectedUsers.Count = 0 Then
+                MessageBox.Show("Please select at least one user to edit.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
-            Dim user = CType(dgvUsers.SelectedRows(0).DataBoundItem, User)
-            Dim dlg As New UserDialog(user)
-            If dlg.ShowDialog() = DialogResult.OK Then
-                LoadData()
-                MessageBox.Show("User updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            If selectedUsers.Count = 1 Then
+                ' Single Edit
+                Dim dlg As New UserDialog(selectedUsers(0))
+                If dlg.ShowDialog() = DialogResult.OK Then
+                    LoadData()
+                    MessageBox.Show("User updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                End If
+            Else
+                ' Bulk Edit
+                Dim dlg As New BulkEditUserDialog()
+                If dlg.ShowDialog() = DialogResult.OK Then
+                    For Each user In selectedUsers
+                        If dlg.ShouldUpdateRole Then user.Role = dlg.SelectedRole
+                        If dlg.ShouldUpdateStatus Then user.Status = dlg.SelectedStatus
+                    Next
+                    LoadData()
+                    MessageBox.Show($"Updated {selectedUsers.Count} users successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                End If
             End If
         End Sub
 
         Private Sub BtnDelete_Click(sender As Object, e As EventArgs)
-            If dgvUsers.SelectedRows.Count = 0 Then
-                MessageBox.Show("Please select a user to delete.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Dim selectedUsers As New List(Of User)
+            For Each row As DataGridViewRow In dgvUsers.Rows
+                If Convert.ToBoolean(row.Cells("Select").Value) = True Then
+                    selectedUsers.Add(CType(row.DataBoundItem, User))
+                End If
+            Next
+
+            If selectedUsers.Count = 0 Then
+                ' Fallback to single selection
+                If dgvUsers.SelectedRows.Count > 0 Then
+                    selectedUsers.Add(CType(dgvUsers.SelectedRows(0).DataBoundItem, User))
+                End If
+            End If
+
+            If selectedUsers.Count = 0 Then
+                MessageBox.Show("Please select at least one user to delete.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
-            Dim user = CType(dgvUsers.SelectedRows(0).DataBoundItem, User)
-            
-            If user.Id = Session.CurrentUser.Id Then
-                MessageBox.Show("You cannot delete yourself.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
-                Return
-            End If
-
-            If MessageBox.Show($"Are you sure you want to delete user '{user.Username}'?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
-                MockRepository.Users.Remove(user)
+            If MessageBox.Show($"Are you sure you want to delete {selectedUsers.Count} user(s)?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+                For Each user In selectedUsers
+                    If user.Id = Session.CurrentUser.Id Then
+                        MessageBox.Show($"Skipping deletion of current user '{user.Username}'.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        Continue For
+                    End If
+                    MockRepository.Users.Remove(user)
+                Next
                 LoadData()
-                MessageBox.Show("User deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show("User(s) deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
         End Sub
     End Class
