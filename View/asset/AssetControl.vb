@@ -133,6 +133,13 @@ Namespace View
         For Each a In assets
             Dim d = MockRepository.Departments.FirstOrDefault(Function(x) x.Id = a.DepartmentId)
             If d IsNot Nothing Then a.DepartmentName = d.Name
+            
+            If a.UserId.HasValue Then
+                Dim u = MockRepository.Users.FirstOrDefault(Function(x) x.Id = a.UserId.Value)
+                If u IsNot Nothing Then a.UserName = u.Username
+            Else
+                a.UserName = ""
+            End If
         Next
 
         dgvAssets.DataSource = assets
@@ -141,21 +148,22 @@ Namespace View
             If col.Name <> "Select" Then col.ReadOnly = True
         Next
         
-        ' Ensure DepartmentName is visible if it was hidden by Browsable(False)
-        ' Actually Browsable(False) hides it from DataGridView auto-generation too usually.
-        ' Let's check if it's there. If not, we might need to add it manually or remove the attribute.
-        ' But since we want it visible, we should remove Browsable(False) or manually add column.
-        ' Let's try to manually add it if missing, or just rely on it being public.
-        ' If Browsable(False) is set, it won't show. I should remove it from Model or handle it here.
-        ' I will assume I need to remove Browsable(False) from Model if I want it auto-generated, 
-        ' OR I can manually add the column here.
-        ' Let's manually add the column to be safe and explicit.
-        
         If dgvAssets.Columns("DepartmentName") Is Nothing Then
             dgvAssets.Columns.Add("DepartmentName", "Department")
             dgvAssets.Columns("DepartmentName").DataPropertyName = "DepartmentName"
             dgvAssets.Columns("DepartmentName").ReadOnly = True
         End If
+
+        If dgvAssets.Columns("UserName") Is Nothing Then
+            dgvAssets.Columns.Add("UserName", "Owner")
+            dgvAssets.Columns("UserName").DataPropertyName = "UserName"
+            dgvAssets.Columns("UserName").ReadOnly = True
+        Else
+            dgvAssets.Columns("UserName").HeaderText = "Owner"
+        End If
+        
+        If dgvAssets.Columns("DepartmentId") IsNot Nothing Then dgvAssets.Columns("DepartmentId").Visible = False
+        If dgvAssets.Columns("UserId") IsNot Nothing Then dgvAssets.Columns("UserId").Visible = False
     End Sub
 
     Private Sub BtnAdd_Click(sender As Object, e As EventArgs)

@@ -18,6 +18,8 @@ Namespace View
         Private cboStatus As ComboBox
         Private lblDept As Label
         Private cboDept As ComboBox
+        Private lblUser As Label
+        Private cboUser As ComboBox
         Private btnSave As Button
         Private btnCancel As Button
 
@@ -29,7 +31,7 @@ Namespace View
 
         Private Sub InitializeComponent()
             Me.Text = If(Asset Is Nothing, "Add Asset", "Edit Asset")
-            Me.Size = New Size(400, 450)
+            Me.Size = New Size(400, 520)
             Me.StartPosition = FormStartPosition.CenterParent
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
             Me.MaximizeBox = False
@@ -74,6 +76,18 @@ Namespace View
             Me.Controls.Add(cboDept)
 
             y += 60
+            lblUser = New Label() With {.Text = "Owner (User):", .Location = New Point(x, y), .AutoSize = True}
+            Me.Controls.Add(lblUser)
+            cboUser = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .DropDownStyle = ComboBoxStyle.DropDownList}
+            ' Bind Users
+            Dim users = MockRepository.Users.ToList()
+            users.Insert(0, New User() With {.Id = -1, .Username = "-- None --"})
+            cboUser.DataSource = users
+            cboUser.DisplayMember = "Username"
+            cboUser.ValueMember = "Id"
+            Me.Controls.Add(cboUser)
+
+            y += 60
             btnSave = New Button() With {.Text = "Save", .Location = New Point(x + 60, y), .Size = New Size(90, 35), .BackColor = Color.DodgerBlue, .ForeColor = Color.White, .FlatStyle = FlatStyle.Flat}
             AddHandler btnSave.Click, AddressOf BtnSave_Click
             Me.Controls.Add(btnSave)
@@ -93,9 +107,11 @@ Namespace View
                 txtPrice.Text = Asset.Price.ToString()
                 cboStatus.SelectedItem = Asset.Status
                 cboDept.SelectedValue = If(Asset.DepartmentId.HasValue, Asset.DepartmentId.Value, 0)
+                cboUser.SelectedValue = If(Asset.UserId.HasValue, Asset.UserId.Value, -1)
             Else
                 cboStatus.SelectedIndex = 0
                 If cboDept.Items.Count > 0 Then cboDept.SelectedIndex = 0
+                cboUser.SelectedValue = -1
             End If
         End Sub
 
@@ -112,6 +128,16 @@ Namespace View
             End If
 
             Dim deptId As Integer = CInt(cboDept.SelectedValue)
+            Dim userId As Integer = CInt(cboUser.SelectedValue)
+            Dim selectedUserId As Integer? = If(userId > 0, userId, Nothing)
+            Dim selectedUserName As String = Nothing
+            
+            If selectedUserId.HasValue Then
+                Dim user = MockRepository.Users.FirstOrDefault(Function(u) u.Id = selectedUserId.Value)
+                If user IsNot Nothing Then
+                    selectedUserName = user.Username
+                End If
+            End If
 
             If Asset Is Nothing Then
                 ' Add New
@@ -123,6 +149,8 @@ Namespace View
                     .Price = price,
                     .Status = cboStatus.SelectedItem.ToString(),
                     .DepartmentId = deptId,
+                    .UserId = selectedUserId,
+                    .UserName = selectedUserName,
                     .PurchaseDate = DateTime.Now
                 }
                 MockRepository.Assets.Add(Asset)
@@ -133,6 +161,8 @@ Namespace View
                 Asset.Price = price
                 Asset.Status = cboStatus.SelectedItem.ToString()
                 Asset.DepartmentId = deptId
+                Asset.UserId = selectedUserId
+                Asset.UserName = selectedUserName
             End If
 
             Me.DialogResult = DialogResult.OK

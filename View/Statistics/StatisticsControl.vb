@@ -8,6 +8,7 @@ Namespace View
 
         Private lblTitle As Label
         Private pnlStats As FlowLayoutPanel
+        Private currentCardsPanel As FlowLayoutPanel
 
         Public Sub New()
             InitializeComponent()
@@ -29,33 +30,92 @@ Namespace View
             pnlStats.Size = New Size(800, 500)
             pnlStats.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right Or AnchorStyles.Bottom
             pnlStats.AutoScroll = True
+            pnlStats.FlowDirection = FlowDirection.TopDown
+            pnlStats.WrapContents = False
+            AddHandler pnlStats.Resize, AddressOf PnlStats_Resize
             Me.Controls.Add(pnlStats)
+        End Sub
+
+        Private Sub PnlStats_Resize(sender As Object, e As EventArgs)
+            For Each ctrl As Control In pnlStats.Controls
+                ctrl.Width = Math.Max(pnlStats.ClientSize.Width - 30, 100)
+                If TypeOf ctrl Is FlowLayoutPanel Then
+                    For Each inner As Control In ctrl.Controls
+                        If TypeOf inner Is FlowLayoutPanel Then
+                            inner.Width = ctrl.Width
+                        End If
+                    Next
+                End If
+            Next
         End Sub
 
         Private Sub LoadStats()
             pnlStats.Controls.Clear()
+            currentCardsPanel = Nothing
 
-            ' Total Assets
+            ' General Statistic
+            AddSectionHeader("General Statistic")
+            
+            Dim totalUsers = MockRepository.Users.Count
+            AddStatCard("Total Users", totalUsers.ToString(), Color.Teal)
+
             Dim totalAssets = MockRepository.Assets.Count
             AddStatCard("Total Assets", totalAssets.ToString(), Color.DodgerBlue)
 
-            ' Total Value
+            Dim totalDepts = MockRepository.Departments.Count
+            AddStatCard("Total Departments", totalDepts.ToString(), Color.SlateBlue)
+
+            ' Asset Statistic
+            AddSectionHeader("Asset Statistic")
+            
             Dim totalValue = MockRepository.Assets.Sum(Function(a) a.Price)
             AddStatCard("Total Value", totalValue.ToString("C0"), Color.SeaGreen)
 
-            ' Active Assets
             Dim activeAssets = MockRepository.Assets.Where(Function(a) a.Status = "Active").Count()
             AddStatCard("Active Assets", activeAssets.ToString(), Color.Orange)
 
-            ' Broken/Maintenance
             Dim brokenAssets = MockRepository.Assets.Where(Function(a) a.Status <> "Active").Count()
             AddStatCard("Issue Assets", brokenAssets.ToString(), Color.IndianRed)
 
-            ' By Department
-            For Each dept In MockRepository.Departments
-                Dim count = MockRepository.Assets.Where(Function(a) a.DepartmentId = dept.Id).Count()
-                AddStatCard($"Dept: {dept.Name}", $"{count} Assets", Color.Gray)
+            ' Department Statistic
+            AddSectionHeader("Top 3 Departments")
+            Dim topDepts = MockRepository.Departments.
+                Select(Function(d) New With {
+                    .Name = d.Name,
+                    .Count = MockRepository.Assets.Where(Function(a) a.DepartmentId.HasValue AndAlso a.DepartmentId.Value = d.Id).Count()
+                }).
+                OrderByDescending(Function(x) x.Count).
+                Take(3).ToList()
+
+            For Each item In topDepts
+                AddStatCard(item.Name, $"{item.Count} Assets", Color.SlateBlue)
             Next
+        End Sub
+
+        Private Sub AddSectionHeader(title As String)
+            Dim sectionPanel As New FlowLayoutPanel()
+            sectionPanel.FlowDirection = FlowDirection.TopDown
+            sectionPanel.WrapContents = False
+            sectionPanel.AutoSize = True
+            sectionPanel.Width = Math.Max(pnlStats.ClientSize.Width - 30, 100)
+            sectionPanel.Margin = New Padding(0, 0, 0, 20)
+
+            Dim lbl As New Label()
+            lbl.Text = title
+            lbl.Font = New Font("Segoe UI", 12, FontStyle.Bold Or FontStyle.Underline)
+            lbl.AutoSize = True
+            lbl.Margin = New Padding(10, 0, 0, 10)
+            sectionPanel.Controls.Add(lbl)
+
+            currentCardsPanel = New FlowLayoutPanel()
+            currentCardsPanel.FlowDirection = FlowDirection.LeftToRight
+            currentCardsPanel.WrapContents = True
+            currentCardsPanel.AutoSize = True
+            currentCardsPanel.Width = sectionPanel.Width
+            currentCardsPanel.Margin = New Padding(0)
+            sectionPanel.Controls.Add(currentCardsPanel)
+
+            pnlStats.Controls.Add(sectionPanel)
         End Sub
 
         Private Sub AddStatCard(title As String, value As String, color As Color)
@@ -82,7 +142,9 @@ Namespace View
             lblTitle.Height = 30
             pnl.Controls.Add(lblTitle)
 
-            pnlStats.Controls.Add(pnl)
+            If currentCardsPanel IsNot Nothing Then
+                currentCardsPanel.Controls.Add(pnl)
+            End If
         End Sub
     End Class
 End Namespace

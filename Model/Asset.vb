@@ -8,6 +8,8 @@ Namespace Model
     Public Property Status As String ' "Active", "Broken", "Maintenance"
     Public Property DepartmentId As Integer?
     Public Property DepartmentName As String
+    Public Property UserId As Integer?
+    Public Property UserName As String
 
     Public Sub New()
     End Sub
