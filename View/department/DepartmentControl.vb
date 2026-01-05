@@ -11,77 +11,116 @@ Namespace View
         Private btnEdit As Button
         Private btnDelete As Button
 
-        Public Sub New()
-            InitializeComponent()
-            LoadData()
-        End Sub
+Private txtSearch As TextBox
+    Private btnSearch As Button
 
-        Private Sub InitializeComponent()
-            Me.BackColor = Color.White
-            Me.Padding = New Padding(10)
+    Public Sub New()
+        InitializeComponent()
+        LoadData()
+    End Sub
 
-            lblTitle = New Label()
-            lblTitle.Text = "Department Management"
-            lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
-            lblTitle.Location = New Point(10, 10)
-            lblTitle.AutoSize = True
-            Me.Controls.Add(lblTitle)
+    Private Sub InitializeComponent()
+        Me.BackColor = Color.White
+        Me.Padding = New Padding(10)
 
-            btnAdd = New Button()
-            btnAdd.Text = "Add Department"
-            btnAdd.Location = New Point(10, 60)
-            btnAdd.Size = New Size(120, 30)
-            btnAdd.BackColor = Color.SeaGreen
-            btnAdd.ForeColor = Color.White
-            btnAdd.FlatStyle = FlatStyle.Flat
-            AddHandler btnAdd.Click, AddressOf BtnAdd_Click
-            Me.Controls.Add(btnAdd)
+        lblTitle = New Label()
+        lblTitle.Text = "Department Management"
+        lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
+        lblTitle.Location = New Point(10, 10)
+        lblTitle.AutoSize = True
+        Me.Controls.Add(lblTitle)
 
-            btnEdit = New Button()
-            btnEdit.Text = "Edit Department"
-            btnEdit.Location = New Point(140, 60)
-            btnEdit.Size = New Size(120, 30)
-            btnEdit.BackColor = Color.Orange
-            btnEdit.ForeColor = Color.White
-            btnEdit.FlatStyle = FlatStyle.Flat
-            AddHandler btnEdit.Click, AddressOf BtnEdit_Click
-            Me.Controls.Add(btnEdit)
+        ' Search
+        txtSearch = New TextBox()
+        txtSearch.Location = New Point(10, 62)
+        txtSearch.Size = New Size(200, 25)
+        txtSearch.PlaceholderText = "Search by Name..."
+        AddHandler txtSearch.KeyDown, Sub(s, e)
+                                          If e.KeyCode = Keys.Enter Then
+                                              btnSearch.PerformClick()
+                                              e.SuppressKeyPress = True
+                                          End If
+                                      End Sub
+        Me.Controls.Add(txtSearch)
 
-            btnDelete = New Button()
-            btnDelete.Text = "Delete Department"
-            btnDelete.Location = New Point(270, 60)
-            btnDelete.Size = New Size(120, 30)
-            btnDelete.BackColor = Color.IndianRed
-            btnDelete.ForeColor = Color.White
-            btnDelete.FlatStyle = FlatStyle.Flat
-            AddHandler btnDelete.Click, AddressOf BtnDelete_Click
-            Me.Controls.Add(btnDelete)
+        btnSearch = New Button()
+        btnSearch.Text = "Search"
+        btnSearch.Location = New Point(220, 60)
+        btnSearch.Size = New Size(80, 30)
+        btnSearch.BackColor = Color.DodgerBlue
+        btnSearch.ForeColor = Color.White
+        btnSearch.FlatStyle = FlatStyle.Flat
+        AddHandler btnSearch.Click, Sub(s, e) LoadData(txtSearch.Text)
+        Me.Controls.Add(btnSearch)
 
-            dgvDepartments = New DataGridView()
-            dgvDepartments.Location = New Point(10, 100)
-            dgvDepartments.Size = New Size(Me.ClientSize.Width - 20, Me.ClientSize.Height - 110)
-            dgvDepartments.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right Or AnchorStyles.Bottom
-            dgvDepartments.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-            dgvDepartments.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-            dgvDepartments.MultiSelect = True
-            dgvDepartments.ReadOnly = False
-            dgvDepartments.AllowUserToAddRows = False
-            dgvDepartments.RowHeadersVisible = False
-            Me.Controls.Add(dgvDepartments)
-        End Sub
+        ' Buttons (Right Aligned)
+        Dim btnWidth As Integer = 120
+        Dim spacing As Integer = 10
+        Dim startX As Integer = Me.ClientSize.Width - (btnWidth * 3 + spacing * 2) - 20
 
-        Private Sub LoadData()
-            dgvDepartments.DataSource = Nothing
-            dgvDepartments.Columns.Clear()
+        btnAdd = New Button()
+        btnAdd.Text = "Add Department"
+        btnAdd.Location = New Point(startX, 60)
+        btnAdd.Size = New Size(btnWidth, 30)
+        btnAdd.BackColor = Color.SeaGreen
+        btnAdd.ForeColor = Color.White
+        btnAdd.FlatStyle = FlatStyle.Flat
+        btnAdd.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        AddHandler btnAdd.Click, AddressOf BtnAdd_Click
+        Me.Controls.Add(btnAdd)
 
-            Dim chkCol As New DataGridViewCheckBoxColumn()
-            chkCol.Name = "Select"
-            chkCol.HeaderText = ""
-            chkCol.Width = 30
-            chkCol.ReadOnly = False
-            dgvDepartments.Columns.Add(chkCol)
+        btnEdit = New Button()
+        btnEdit.Text = "Edit Department"
+        btnEdit.Location = New Point(startX + btnWidth + spacing, 60)
+        btnEdit.Size = New Size(btnWidth, 30)
+        btnEdit.BackColor = Color.Orange
+        btnEdit.ForeColor = Color.White
+        btnEdit.FlatStyle = FlatStyle.Flat
+        btnEdit.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        AddHandler btnEdit.Click, AddressOf BtnEdit_Click
+        Me.Controls.Add(btnEdit)
 
-            dgvDepartments.DataSource = MockRepository.Departments.ToList()
+        btnDelete = New Button()
+        btnDelete.Text = "Delete Department"
+        btnDelete.Location = New Point(startX + (btnWidth + spacing) * 2, 60)
+        btnDelete.Size = New Size(btnWidth, 30)
+        btnDelete.BackColor = Color.IndianRed
+        btnDelete.ForeColor = Color.White
+        btnDelete.FlatStyle = FlatStyle.Flat
+        btnDelete.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        AddHandler btnDelete.Click, AddressOf BtnDelete_Click
+        Me.Controls.Add(btnDelete)
+
+        dgvDepartments = New DataGridView()
+        dgvDepartments.Location = New Point(10, 100)
+        dgvDepartments.Size = New Size(Me.ClientSize.Width - 20, Me.ClientSize.Height - 110)
+        dgvDepartments.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right Or AnchorStyles.Bottom
+        dgvDepartments.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        dgvDepartments.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+        dgvDepartments.MultiSelect = True
+        dgvDepartments.ReadOnly = False
+        dgvDepartments.AllowUserToAddRows = False
+        dgvDepartments.RowHeadersVisible = False
+        Me.Controls.Add(dgvDepartments)
+    End Sub
+
+    Private Sub LoadData(Optional keyword As String = "")
+        dgvDepartments.DataSource = Nothing
+        dgvDepartments.Columns.Clear()
+
+        Dim chkCol As New DataGridViewCheckBoxColumn()
+        chkCol.Name = "Select"
+        chkCol.HeaderText = ""
+        chkCol.Width = 30
+        chkCol.ReadOnly = False
+        dgvDepartments.Columns.Add(chkCol)
+
+        Dim query = MockRepository.Departments.AsEnumerable()
+        If Not String.IsNullOrEmpty(keyword) Then
+            query = query.Where(Function(d) d.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+        End If
+
+        dgvDepartments.DataSource = query.ToList()
 
             For Each col As DataGridViewColumn In dgvDepartments.Columns
                 If col.Name <> "Select" Then col.ReadOnly = True
@@ -122,7 +161,15 @@ Namespace View
                     MessageBox.Show("Department updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 End If
             Else
-                MessageBox.Show("Bulk edit for departments is not implemented yet.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                ' Bulk Edit
+                Dim dlg As New BulkEditDepartmentDialog()
+                If dlg.ShowDialog() = DialogResult.OK Then
+                    For Each dept In selectedDepts
+                        If dlg.ShouldUpdateDescription Then dept.Description = dlg.SelectedDescription
+                    Next
+                    LoadData()
+                    MessageBox.Show($"Updated {selectedDepts.Count} departments successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                End If
             End If
         End Sub
 

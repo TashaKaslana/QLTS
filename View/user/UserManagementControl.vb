@@ -11,85 +11,138 @@ Namespace View
         Private btnEdit As Button
         Private btnDelete As Button
 
-        Public Sub New()
-            InitializeComponent()
-            LoadData()
-        End Sub
+Private txtSearch As TextBox
+    Private btnSearch As Button
 
-        Private Sub InitializeComponent()
-            Me.BackColor = Color.White
-            Me.Padding = New Padding(10)
+    Public Sub New()
+        InitializeComponent()
+        LoadData()
+    End Sub
 
-            lblTitle = New Label()
-            lblTitle.Text = "User Management"
-            lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
-            lblTitle.Location = New Point(10, 10)
-            lblTitle.AutoSize = True
-            Me.Controls.Add(lblTitle)
+    Private Sub InitializeComponent()
+        Me.BackColor = Color.White
+        Me.Padding = New Padding(10)
 
-            btnAdd = New Button()
-            btnAdd.Text = "Add User"
-            btnAdd.Location = New Point(10, 60)
-            btnAdd.Size = New Size(100, 30)
-            btnAdd.BackColor = Color.SeaGreen
-            btnAdd.ForeColor = Color.White
-            btnAdd.FlatStyle = FlatStyle.Flat
-            AddHandler btnAdd.Click, AddressOf BtnAdd_Click
-            Me.Controls.Add(btnAdd)
+        lblTitle = New Label()
+        lblTitle.Text = "User Management"
+        lblTitle.Font = New Font("Segoe UI", 16, FontStyle.Bold)
+        lblTitle.Location = New Point(10, 10)
+        lblTitle.AutoSize = True
+        Me.Controls.Add(lblTitle)
 
-            btnEdit = New Button()
-            btnEdit.Text = "Edit User"
-            btnEdit.Location = New Point(120, 60)
-            btnEdit.Size = New Size(100, 30)
-            btnEdit.BackColor = Color.Orange
-            btnEdit.ForeColor = Color.White
-            btnEdit.FlatStyle = FlatStyle.Flat
-            AddHandler btnEdit.Click, AddressOf BtnEdit_Click
-            Me.Controls.Add(btnEdit)
+        ' Search
+        txtSearch = New TextBox()
+        txtSearch.Location = New Point(10, 62)
+        txtSearch.Size = New Size(200, 25)
+        txtSearch.PlaceholderText = "Search by Username/Name..."
+        AddHandler txtSearch.KeyDown, Sub(s, e)
+                                          If e.KeyCode = Keys.Enter Then
+                                              btnSearch.PerformClick()
+                                              e.SuppressKeyPress = True
+                                          End If
+                                      End Sub
+        Me.Controls.Add(txtSearch)
 
-            btnDelete = New Button()
-            btnDelete.Text = "Delete User"
-            btnDelete.Location = New Point(230, 60)
-            btnDelete.Size = New Size(100, 30)
-            btnDelete.BackColor = Color.IndianRed
-            btnDelete.ForeColor = Color.White
-            btnDelete.FlatStyle = FlatStyle.Flat
-            AddHandler btnDelete.Click, AddressOf BtnDelete_Click
-            Me.Controls.Add(btnDelete)
+        btnSearch = New Button()
+        btnSearch.Text = "Search"
+        btnSearch.Location = New Point(220, 60)
+        btnSearch.Size = New Size(80, 30)
+        btnSearch.BackColor = Color.DodgerBlue
+        btnSearch.ForeColor = Color.White
+        btnSearch.FlatStyle = FlatStyle.Flat
+        AddHandler btnSearch.Click, Sub(s, e) LoadData(txtSearch.Text)
+        Me.Controls.Add(btnSearch)
 
-            dgvUsers = New DataGridView()
-            dgvUsers.Location = New Point(10, 100)
-            dgvUsers.Size = New Size(Me.ClientSize.Width - 20, Me.ClientSize.Height - 110)
-            dgvUsers.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right Or AnchorStyles.Bottom
-            dgvUsers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-            dgvUsers.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-            dgvUsers.MultiSelect = True
-            dgvUsers.ReadOnly = False
-            dgvUsers.AllowUserToAddRows = False
-            dgvUsers.RowHeadersVisible = False
-            Me.Controls.Add(dgvUsers)
-        End Sub
+        ' Buttons (Right Aligned)
+        Dim btnWidth As Integer = 100
+        Dim spacing As Integer = 10
+        Dim startX As Integer = Me.ClientSize.Width - (btnWidth * 3 + spacing * 2) - 20
 
-        Private Sub LoadData()
-            dgvUsers.DataSource = Nothing
-            dgvUsers.Columns.Clear()
+        btnAdd = New Button()
+        btnAdd.Text = "Add User"
+        btnAdd.Location = New Point(startX, 60)
+        btnAdd.Size = New Size(btnWidth, 30)
+        btnAdd.BackColor = Color.SeaGreen
+        btnAdd.ForeColor = Color.White
+        btnAdd.FlatStyle = FlatStyle.Flat
+        btnAdd.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        AddHandler btnAdd.Click, AddressOf BtnAdd_Click
+        Me.Controls.Add(btnAdd)
 
-            Dim chkCol As New DataGridViewCheckBoxColumn()
-            chkCol.Name = "Select"
-            chkCol.HeaderText = ""
-            chkCol.Width = 30
-            chkCol.ReadOnly = False
-            dgvUsers.Columns.Add(chkCol)
+        btnEdit = New Button()
+        btnEdit.Text = "Edit User"
+        btnEdit.Location = New Point(startX + btnWidth + spacing, 60)
+        btnEdit.Size = New Size(btnWidth, 30)
+        btnEdit.BackColor = Color.Orange
+        btnEdit.ForeColor = Color.White
+        btnEdit.FlatStyle = FlatStyle.Flat
+        btnEdit.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        AddHandler btnEdit.Click, AddressOf BtnEdit_Click
+        Me.Controls.Add(btnEdit)
 
-            dgvUsers.DataSource = MockRepository.Users.ToList() ' Create a copy to refresh
-            
-            For Each col As DataGridViewColumn In dgvUsers.Columns
-                If col.Name <> "Select" Then col.ReadOnly = True
-            Next
+        btnDelete = New Button()
+        btnDelete.Text = "Delete User"
+        btnDelete.Location = New Point(startX + (btnWidth + spacing) * 2, 60)
+        btnDelete.Size = New Size(btnWidth, 30)
+        btnDelete.BackColor = Color.IndianRed
+        btnDelete.ForeColor = Color.White
+        btnDelete.FlatStyle = FlatStyle.Flat
+        btnDelete.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        AddHandler btnDelete.Click, AddressOf BtnDelete_Click
+        Me.Controls.Add(btnDelete)
 
-            ' Hide sensitive/unnecessary columns
-            If dgvUsers.Columns("Password") IsNot Nothing Then dgvUsers.Columns("Password").Visible = False
-            If dgvUsers.Columns("AvatarPath") IsNot Nothing Then dgvUsers.Columns("AvatarPath").Visible = False
+        dgvUsers = New DataGridView()
+        dgvUsers.Location = New Point(10, 100)
+        dgvUsers.Size = New Size(Me.ClientSize.Width - 20, Me.ClientSize.Height - 110)
+        dgvUsers.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right Or AnchorStyles.Bottom
+        dgvUsers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        dgvUsers.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+        dgvUsers.MultiSelect = True
+        dgvUsers.ReadOnly = False
+        dgvUsers.AllowUserToAddRows = False
+        dgvUsers.RowHeadersVisible = False
+        Me.Controls.Add(dgvUsers)
+    End Sub
+
+    Private Sub LoadData(Optional keyword As String = "")
+        dgvUsers.DataSource = Nothing
+        dgvUsers.Columns.Clear()
+
+        Dim chkCol As New DataGridViewCheckBoxColumn()
+        chkCol.Name = "Select"
+        chkCol.HeaderText = ""
+        chkCol.Width = 30
+        chkCol.ReadOnly = False
+        dgvUsers.Columns.Add(chkCol)
+
+        Dim query = MockRepository.Users.AsEnumerable()
+        If Not String.IsNullOrEmpty(keyword) Then
+            query = query.Where(Function(u) u.Username.Contains(keyword, StringComparison.OrdinalIgnoreCase) OrElse u.FullName.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+        End If
+
+        Dim users = query.ToList()
+        For Each u In users
+            If u.DepartmentId.HasValue Then
+                Dim d = MockRepository.Departments.FirstOrDefault(Function(x) x.Id = u.DepartmentId.Value)
+                If d IsNot Nothing Then u.DepartmentName = d.Name
+            End If
+        Next
+
+        dgvUsers.DataSource = users
+        
+        For Each col As DataGridViewColumn In dgvUsers.Columns
+            If col.Name <> "Select" Then col.ReadOnly = True
+        Next
+
+        ' Hide sensitive/unnecessary columns
+        If dgvUsers.Columns("Password") IsNot Nothing Then dgvUsers.Columns("Password").Visible = False
+        If dgvUsers.Columns("AvatarPath") IsNot Nothing Then dgvUsers.Columns("AvatarPath").Visible = False
+        
+        If dgvUsers.Columns("DepartmentName") Is Nothing Then
+            dgvUsers.Columns.Add("DepartmentName", "Department")
+            dgvUsers.Columns("DepartmentName").DataPropertyName = "DepartmentName"
+            dgvUsers.Columns("DepartmentName").ReadOnly = True
+        End If
         End Sub
 
         Private Sub BtnAdd_Click(sender As Object, e As EventArgs)

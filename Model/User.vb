@@ -10,6 +10,7 @@ Namespace Model
     Public Property Status As String = "Active" ' "Active", "Inactive", "Locked"
     Public Property AvatarPath As String
     Public Property DepartmentId As Integer?
+    Public Property DepartmentName As String
 
     Public Sub New()
     End Sub

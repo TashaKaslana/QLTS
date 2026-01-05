@@ -11,6 +11,9 @@ Namespace View
     Private btnEdit As Button
     Private btnDelete As Button
 
+    Private txtSearch As TextBox
+    Private btnSearch As Button
+
     Public Sub New()
         InitializeComponent()
         LoadData()
@@ -28,33 +31,64 @@ Namespace View
         lblTitle.AutoSize = True
         Me.Controls.Add(lblTitle)
 
+        ' Search
+        txtSearch = New TextBox()
+        txtSearch.Location = New Point(10, 62)
+        txtSearch.Size = New Size(200, 25)
+        txtSearch.PlaceholderText = "Search by Name..."
+        AddHandler txtSearch.KeyDown, Sub(s, e)
+                                          If e.KeyCode = Keys.Enter Then
+                                              btnSearch.PerformClick()
+                                              e.SuppressKeyPress = True
+                                          End If
+                                      End Sub
+        Me.Controls.Add(txtSearch)
+
+        btnSearch = New Button()
+        btnSearch.Text = "Search"
+        btnSearch.Location = New Point(220, 60)
+        btnSearch.Size = New Size(80, 30)
+        btnSearch.BackColor = Color.DodgerBlue
+        btnSearch.ForeColor = Color.White
+        btnSearch.FlatStyle = FlatStyle.Flat
+        AddHandler btnSearch.Click, Sub(s, e) LoadData(txtSearch.Text)
+        Me.Controls.Add(btnSearch)
+
+        ' Buttons (Right Aligned)
+        Dim btnWidth As Integer = 100
+        Dim spacing As Integer = 10
+        Dim startX As Integer = Me.ClientSize.Width - (btnWidth * 3 + spacing * 2) - 20
+
         btnAdd = New Button()
         btnAdd.Text = "Add Asset"
-        btnAdd.Location = New Point(10, 60)
-        btnAdd.Size = New Size(100, 30)
+        btnAdd.Location = New Point(startX, 60)
+        btnAdd.Size = New Size(btnWidth, 30)
         btnAdd.BackColor = Color.SeaGreen
         btnAdd.ForeColor = Color.White
         btnAdd.FlatStyle = FlatStyle.Flat
+        btnAdd.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         AddHandler btnAdd.Click, AddressOf BtnAdd_Click
         Me.Controls.Add(btnAdd)
 
         btnEdit = New Button()
         btnEdit.Text = "Edit Asset"
-        btnEdit.Location = New Point(120, 60)
-        btnEdit.Size = New Size(100, 30)
+        btnEdit.Location = New Point(startX + btnWidth + spacing, 60)
+        btnEdit.Size = New Size(btnWidth, 30)
         btnEdit.BackColor = Color.Orange
         btnEdit.ForeColor = Color.White
         btnEdit.FlatStyle = FlatStyle.Flat
+        btnEdit.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         AddHandler btnEdit.Click, AddressOf BtnEdit_Click
         Me.Controls.Add(btnEdit)
 
         btnDelete = New Button()
         btnDelete.Text = "Delete Asset"
-        btnDelete.Location = New Point(230, 60)
-        btnDelete.Size = New Size(100, 30)
+        btnDelete.Location = New Point(startX + (btnWidth + spacing) * 2, 60)
+        btnDelete.Size = New Size(btnWidth, 30)
         btnDelete.BackColor = Color.IndianRed
         btnDelete.ForeColor = Color.White
         btnDelete.FlatStyle = FlatStyle.Flat
+        btnDelete.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         AddHandler btnDelete.Click, AddressOf BtnDelete_Click
         Me.Controls.Add(btnDelete)
 
@@ -79,7 +113,7 @@ Namespace View
         End If
     End Sub
 
-    Private Sub LoadData()
+    Private Sub LoadData(Optional keyword As String = "")
         dgvAssets.DataSource = Nothing
         dgvAssets.Columns.Clear()
 
@@ -90,11 +124,38 @@ Namespace View
         chkCol.ReadOnly = False
         dgvAssets.Columns.Add(chkCol)
 
-        dgvAssets.DataSource = MockRepository.Assets.ToList()
+        Dim query = MockRepository.Assets.AsEnumerable()
+        If Not String.IsNullOrEmpty(keyword) Then
+            query = query.Where(Function(a) a.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+        End If
+
+        Dim assets = query.ToList()
+        For Each a In assets
+            Dim d = MockRepository.Departments.FirstOrDefault(Function(x) x.Id = a.DepartmentId)
+            If d IsNot Nothing Then a.DepartmentName = d.Name
+        Next
+
+        dgvAssets.DataSource = assets
 
         For Each col As DataGridViewColumn In dgvAssets.Columns
             If col.Name <> "Select" Then col.ReadOnly = True
         Next
+        
+        ' Ensure DepartmentName is visible if it was hidden by Browsable(False)
+        ' Actually Browsable(False) hides it from DataGridView auto-generation too usually.
+        ' Let's check if it's there. If not, we might need to add it manually or remove the attribute.
+        ' But since we want it visible, we should remove Browsable(False) or manually add column.
+        ' Let's try to manually add it if missing, or just rely on it being public.
+        ' If Browsable(False) is set, it won't show. I should remove it from Model or handle it here.
+        ' I will assume I need to remove Browsable(False) from Model if I want it auto-generated, 
+        ' OR I can manually add the column here.
+        ' Let's manually add the column to be safe and explicit.
+        
+        If dgvAssets.Columns("DepartmentName") Is Nothing Then
+            dgvAssets.Columns.Add("DepartmentName", "Department")
+            dgvAssets.Columns("DepartmentName").DataPropertyName = "DepartmentName"
+            dgvAssets.Columns("DepartmentName").ReadOnly = True
+        End If
     End Sub
 
     Private Sub BtnAdd_Click(sender As Object, e As EventArgs)
@@ -131,7 +192,16 @@ Namespace View
                 MessageBox.Show("Asset updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
         Else
-            MessageBox.Show("Bulk edit for assets is not implemented yet.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            ' Bulk Edit
+            Dim dlg As New BulkEditAssetDialog()
+            If dlg.ShowDialog() = DialogResult.OK Then
+                For Each asset In selectedAssets
+                    If dlg.ShouldUpdateStatus Then asset.Status = dlg.SelectedStatus
+                    If dlg.ShouldUpdateDepartment Then asset.DepartmentId = dlg.SelectedDepartmentId
+                Next
+                LoadData()
+                MessageBox.Show($"Updated {selectedAssets.Count} assets successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            End If
         End If
     End Sub
 
