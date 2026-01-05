@@ -57,7 +57,7 @@ Namespace View
             cmbDept = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .Enabled = False, .DropDownStyle = ComboBoxStyle.DropDownList}
             cmbDept.DisplayMember = "Name"
             cmbDept.ValueMember = "Id"
-            cmbDept.DataSource = MockRepository.Departments.ToList()
+            cmbDept.DataSource = RepositoryContext.DepartmentRepository.GetAll()
             Me.Controls.Add(cmbDept)
 
             y += 80 ' Increased spacing

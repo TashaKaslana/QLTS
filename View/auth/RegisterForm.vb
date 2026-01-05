@@ -151,7 +151,7 @@ Namespace View
                 Return
             End If
 
-            If MockRepository.Users.Any(Function(u) u.Username = txtUsername.Text) Then
+            If RepositoryContext.UserRepository.Exists(txtUsername.Text) Then
                 MessageBox.Show("Tên đăng nhập đã tồn tại.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
@@ -159,9 +159,8 @@ Namespace View
             Dim txtEmail = CType(Me.Controls("txtEmail"), TextBox)
             Dim txtPhone = CType(Me.Controls("txtPhone"), TextBox)
 
-            Dim newId = MockRepository.Users.Max(Function(u) u.Id) + 1
-            Dim newUser As New User(newId, txtUsername.Text, txtPassword.Text, txtFullName.Text, "Client", txtEmail.Text, txtPhone.Text)
-            MockRepository.Users.Add(newUser)
+            Dim newUser As New User(0, txtUsername.Text, txtPassword.Text, txtFullName.Text, "Client", txtEmail.Text, txtPhone.Text)
+            RepositoryContext.UserRepository.Add(newUser)
 
             MessageBox.Show("Đăng ký thành công! Bạn có thể đăng nhập ngay bây giờ.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Me.Close()

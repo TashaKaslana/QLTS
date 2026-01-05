@@ -72,13 +72,11 @@ Namespace View
 
             If Department Is Nothing Then
                 ' Add New
-                Dim newId = If(MockRepository.Departments.Count > 0, MockRepository.Departments.Max(Function(d) d.Id) + 1, 1)
                 Department = New Department() With {
-                    .Id = newId,
+                    .Id = 0,
                     .Name = txtName.Text,
                     .Description = txtDesc.Text
                 }
-                MockRepository.Departments.Add(Department)
             Else
                 ' Edit
                 Department.Name = txtName.Text

@@ -70,7 +70,7 @@ Namespace View
             Me.Controls.Add(lblDept)
             cboDept = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .DropDownStyle = ComboBoxStyle.DropDownList}
             ' Bind Departments
-            cboDept.DataSource = MockRepository.Departments
+            cboDept.DataSource = RepositoryContext.DepartmentRepository.GetAll()
             cboDept.DisplayMember = "Name"
             cboDept.ValueMember = "Id"
             Me.Controls.Add(cboDept)
@@ -80,8 +80,16 @@ Namespace View
             Me.Controls.Add(lblUser)
             cboUser = New ComboBox() With {.Location = New Point(x, y + 25), .Size = New Size(w, 25), .DropDownStyle = ComboBoxStyle.DropDownList}
             ' Bind Users
-            Dim users = MockRepository.Users.ToList()
-            users.Insert(0, New User() With {.Id = -1, .Username = "-- Không có --"})
+            Dim users = RepositoryContext.UserRepository.GetAll()
+            If Me.Asset Is Nothing AndAlso Session.CurrentUser IsNot Nothing Then
+                ' New asset - prioritize current user
+                users = users.Where(Function(u) u.Id <> Session.CurrentUser.Id).ToList()
+                users.Insert(0, Session.CurrentUser)
+                users.Insert(1, New User() With {.Id = -1, .Username = "-- Không có --"})
+            Else
+                ' Editing or no current user
+                users.Insert(0, New User() With {.Id = -1, .Username = "-- Không có --"})
+            End If
             cboUser.DataSource = users
             cboUser.DisplayMember = "Username"
             cboUser.ValueMember = "Id"
@@ -111,7 +119,13 @@ Namespace View
             Else
                 cboStatus.SelectedIndex = 0
                 If cboDept.Items.Count > 0 Then cboDept.SelectedIndex = 0
-                cboUser.SelectedValue = -1
+                
+                ' Default to current user
+                If Session.CurrentUser IsNot Nothing Then
+                    cboUser.SelectedValue = Session.CurrentUser.Id
+                Else
+                    cboUser.SelectedValue = -1
+                End If
             End If
         End Sub
 
@@ -133,7 +147,7 @@ Namespace View
             Dim selectedUserName As String = Nothing
             
             If selectedUserId.HasValue Then
-                Dim user = MockRepository.Users.FirstOrDefault(Function(u) u.Id = selectedUserId.Value)
+                Dim user = RepositoryContext.UserRepository.GetById(selectedUserId.Value)
                 If user IsNot Nothing Then
                     selectedUserName = user.Username
                 End If
@@ -141,9 +155,8 @@ Namespace View
 
             If Asset Is Nothing Then
                 ' Add New
-                Dim newId = If(MockRepository.Assets.Count > 0, MockRepository.Assets.Max(Function(a) a.Id) + 1, 1)
                 Asset = New Asset() With {
-                    .Id = newId,
+                    .Id = 0,
                     .Name = txtName.Text,
                     .Description = txtDesc.Text,
                     .Price = price,
@@ -153,7 +166,6 @@ Namespace View
                     .UserName = selectedUserName,
                     .PurchaseDate = DateTime.Now
                 }
-                MockRepository.Assets.Add(Asset)
             Else
                 ' Edit
                 Asset.Name = txtName.Text

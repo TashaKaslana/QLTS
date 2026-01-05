@@ -53,36 +53,40 @@ Namespace View
             pnlStats.Controls.Clear()
             currentCardsPanel = Nothing
 
+            Dim users = RepositoryContext.UserRepository.GetAll()
+            Dim assets = RepositoryContext.AssetRepository.GetAll()
+            Dim departments = RepositoryContext.DepartmentRepository.GetAll()
+
             ' General Statistic
             AddSectionHeader("Thống Kê Chung")
             
-            Dim totalUsers = MockRepository.Users.Count
+            Dim totalUsers = users.Count
             AddStatCard("Tổng Người Dùng", totalUsers.ToString(), Color.Teal)
 
-            Dim totalAssets = MockRepository.Assets.Count
+            Dim totalAssets = assets.Count
             AddStatCard("Tổng Tài Sản", totalAssets.ToString(), Color.DodgerBlue)
 
-            Dim totalDepts = MockRepository.Departments.Count
+            Dim totalDepts = departments.Count
             AddStatCard("Tổng Phòng Ban", totalDepts.ToString(), Color.SlateBlue)
 
             ' Asset Statistic
             AddSectionHeader("Thống Kê Tài Sản")
             
-            Dim totalValue = MockRepository.Assets.Sum(Function(a) a.Price)
+            Dim totalValue = assets.Sum(Function(a) a.Price)
             AddStatCard("Tổng Giá Trị", totalValue.ToString("C0"), Color.SeaGreen)
 
-            Dim activeAssets = MockRepository.Assets.Where(Function(a) a.Status = "Hoạt động").Count()
+            Dim activeAssets = assets.Where(Function(a) a.Status = "Hoạt động").Count()
             AddStatCard("Tài Sản Hoạt Động", activeAssets.ToString(), Color.Orange)
 
-            Dim brokenAssets = MockRepository.Assets.Where(Function(a) a.Status <> "Hoạt động").Count()
+            Dim brokenAssets = assets.Where(Function(a) a.Status <> "Hoạt động").Count()
             AddStatCard("Tài Sản Có Vấn Đề", brokenAssets.ToString(), Color.IndianRed)
 
             ' Department Statistic
             AddSectionHeader("Top 3 Phòng Ban")
-            Dim topDepts = MockRepository.Departments.
+            Dim topDepts = departments.
                 Select(Function(d) New With {
                     .Name = d.Name,
-                    .Count = MockRepository.Assets.Where(Function(a) a.DepartmentId.HasValue AndAlso a.DepartmentId.Value = d.Id).Count()
+                    .Count = assets.Where(Function(a) a.DepartmentId.HasValue AndAlso a.DepartmentId.Value = d.Id).Count()
                 }).
                 OrderByDescending(Function(x) x.Count).
                 Take(3).ToList()

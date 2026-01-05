@@ -55,21 +55,22 @@ Namespace View
             chkCol.ReadOnly = False
             crud.Grid.Columns.Add(chkCol)
 
-            Dim query = MockRepository.Departments.AsEnumerable()
-            If Not String.IsNullOrEmpty(keyword) Then
-                query = query.Where(Function(d) d.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-            End If
-
-            crud.Grid.DataSource = query.ToList()
+            Dim depts = RepositoryContext.DepartmentRepository.Search(keyword)
+            crud.Grid.DataSource = depts
 
             For Each col As DataGridViewColumn In crud.Grid.Columns
                 If col.Name <> "Select" Then col.ReadOnly = True
             Next
+            
+            ' Rename headers
+            If crud.Grid.Columns("Name") IsNot Nothing Then crud.Grid.Columns("Name").HeaderText = "Tên phòng ban"
+            If crud.Grid.Columns("Description") IsNot Nothing Then crud.Grid.Columns("Description").HeaderText = "Mô tả"
         End Sub
 
         Private Sub BtnAdd_Click()
             Dim dlg As New DepartmentDialog()
             If dlg.ShowDialog() = DialogResult.OK Then
+                RepositoryContext.DepartmentRepository.Add(dlg.Department)
                 LoadData()
                 MessageBox.Show("Thêm phòng ban thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
@@ -84,8 +85,10 @@ Namespace View
             End If
 
             If selectedDepts.Count = 1 Then
-                Dim dlg As New DepartmentDialog(selectedDepts(0))
+                Dim deptToEdit = selectedDepts(0)
+                Dim dlg As New DepartmentDialog(deptToEdit)
                 If dlg.ShowDialog() = DialogResult.OK Then
+                    RepositoryContext.DepartmentRepository.Update(deptToEdit)
                     LoadData()
                     MessageBox.Show("Cập nhật phòng ban thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 End If
@@ -95,6 +98,7 @@ Namespace View
                 If dlg.ShowDialog() = DialogResult.OK Then
                     For Each dept In selectedDepts
                         If dlg.ShouldUpdateDescription Then dept.Description = dlg.SelectedDescription
+                        RepositoryContext.DepartmentRepository.Update(dept)
                     Next
                     LoadData()
                     MessageBox.Show($"Cập nhật {selectedDepts.Count} phòng ban thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -113,11 +117,11 @@ Namespace View
             If MessageBox.Show($"Bạn có chắc chắn muốn xóa {selectedDepts.Count} phòng ban không?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
                 For Each dept In selectedDepts
                     ' Check if used
-                    If MockRepository.Assets.Any(Function(a) a.DepartmentId = dept.Id) Then
+                    If RepositoryContext.AssetRepository.GetCountByDepartment(dept.Id) > 0 Then
                         MessageBox.Show($"Không thể xóa phòng ban '{dept.Name}' vì đang có tài sản gán vào.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error)
                         Continue For
                     End If
-                    MockRepository.Departments.Remove(dept)
+                    RepositoryContext.DepartmentRepository.Delete(dept.Id)
                 Next
                 LoadData()
                 MessageBox.Show("Xóa phòng ban thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)

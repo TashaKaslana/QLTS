@@ -76,7 +76,7 @@ Namespace View
 
         Private Sub BtnReset_Click(sender As Object, e As EventArgs)
             Dim username = txtUsername.Text
-            Dim user = MockRepository.Users.FirstOrDefault(Function(u) u.Username = username)
+            Dim user = RepositoryContext.UserRepository.GetByUsername(username)
 
             If user IsNot Nothing Then
                 ' Mock reset

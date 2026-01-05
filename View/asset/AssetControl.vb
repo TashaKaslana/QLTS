@@ -56,7 +56,7 @@ Namespace View
         chkCol.ReadOnly = False
         crud.Grid.Columns.Add(chkCol)
 
-        Dim query = MockRepository.Assets.AsEnumerable()
+        Dim query = RepositoryContext.AssetRepository.GetAll().AsEnumerable()
 
         ' Filter for Client: Only show assets they own
         If Session.CurrentUser.Role = "Client" Then
@@ -68,12 +68,15 @@ Namespace View
         End If
 
         Dim assets = query.ToList()
+        Dim departments = RepositoryContext.DepartmentRepository.GetAll()
+        Dim users = RepositoryContext.UserRepository.GetAll()
+
         For Each a In assets
-            Dim d = MockRepository.Departments.FirstOrDefault(Function(x) x.Id = a.DepartmentId)
+            Dim d = departments.FirstOrDefault(Function(x) x.Id = a.DepartmentId)
             If d IsNot Nothing Then a.DepartmentName = d.Name
             
             If a.UserId.HasValue Then
-                Dim u = MockRepository.Users.FirstOrDefault(Function(x) x.Id = a.UserId.Value)
+                Dim u = users.FirstOrDefault(Function(x) x.Id = a.UserId.Value)
                 If u IsNot Nothing Then a.UserName = u.Username
             Else
                 a.UserName = ""
@@ -107,6 +110,7 @@ Namespace View
     Private Sub BtnAdd_Click()
         Dim dlg As New AssetDialog()
         If dlg.ShowDialog() = DialogResult.OK Then
+            RepositoryContext.AssetRepository.Add(dlg.Asset)
             LoadData()
             MessageBox.Show("Thêm tài sản thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
         End If
@@ -133,6 +137,7 @@ Namespace View
                 For Each asset In selectedAssets
                     If dlg.ShouldUpdateStatus Then asset.Status = dlg.SelectedStatus
                     If dlg.ShouldUpdateDepartment Then asset.DepartmentId = dlg.SelectedDepartmentId
+                    RepositoryContext.AssetRepository.Update(asset)
                 Next
                 LoadData()
                 MessageBox.Show($"Cập nhật {selectedAssets.Count} tài sản thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -150,7 +155,7 @@ Namespace View
 
         If MessageBox.Show($"Bạn có chắc chắn muốn xóa {selectedAssets.Count} tài sản không?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
             For Each asset In selectedAssets
-                MockRepository.Assets.Remove(asset)
+                RepositoryContext.AssetRepository.Delete(asset.Id)
             Next
             LoadData()
             MessageBox.Show("Xóa tài sản thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)

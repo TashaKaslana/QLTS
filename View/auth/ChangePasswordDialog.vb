@@ -108,6 +108,7 @@ Namespace View
             End If
 
             Session.CurrentUser.Password = txtNewPass.Text
+            RepositoryContext.UserRepository.Update(Session.CurrentUser)
             MessageBox.Show("Đổi mật khẩu thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Me.DialogResult = DialogResult.OK
             Me.Close()

@@ -174,6 +174,7 @@ Namespace View
                 ' In real app, copy file to app data and save path
                 picAvatar.Image = Image.FromFile(openFileDialog.FileName)
                 Session.CurrentUser.AvatarPath = openFileDialog.FileName
+                RepositoryContext.UserRepository.Update(Session.CurrentUser)
                 
                 ' Sync with Main Form
                 Dim mainForm = TryCast(Me.ParentForm, MainForm)

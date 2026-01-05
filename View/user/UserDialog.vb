@@ -112,13 +112,12 @@ Namespace View
 
             If User Is Nothing Then
                 ' Add New
-                If MockRepository.Users.Any(Function(u) u.Username = txtUsername.Text) Then
+                If RepositoryContext.UserRepository.Exists(txtUsername.Text) Then
                     MessageBox.Show("Tên đăng nhập đã tồn tại.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     Return
                 End If
-                Dim newId = If(MockRepository.Users.Count > 0, MockRepository.Users.Max(Function(u) u.Id) + 1, 1)
-                User = New User(newId, txtUsername.Text, txtPassword.Text, txtFullName.Text, cboRole.SelectedItem.ToString(), txtEmail.Text, txtPhone.Text)
-                MockRepository.Users.Add(User)
+                ' ID will be handled by Repository
+                User = New User(0, txtUsername.Text, txtPassword.Text, txtFullName.Text, cboRole.SelectedItem.ToString(), txtEmail.Text, txtPhone.Text)
             Else
                 ' Edit
                 User.Password = txtPassword.Text

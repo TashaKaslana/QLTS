@@ -102,6 +102,7 @@ Namespace View
             Session.CurrentUser.FullName = txtFullName.Text
             Session.CurrentUser.Email = txtEmail.Text
             Session.CurrentUser.PhoneNumber = txtPhone.Text
+            RepositoryContext.UserRepository.Update(Session.CurrentUser)
             Me.DialogResult = DialogResult.OK
             Me.Close()
         End Sub

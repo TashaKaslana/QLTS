@@ -115,7 +115,8 @@ Namespace View
         Dim username = txtUsername.Text
         Dim password = txtPassword.Text
 
-        Dim user = MockRepository.Users.FirstOrDefault(Function(u) (u.Username = username OrElse u.Email = username) AndAlso u.Password = password)
+        Dim users = RepositoryContext.UserRepository.GetAll()
+        Dim user = users.FirstOrDefault(Function(u) (u.Username = username OrElse u.Email = username) AndAlso u.Password = password)
 
         If user IsNot Nothing Then
             Session.CurrentUser = user
