@@ -134,7 +134,17 @@ Namespace View
             txtFullName.Text = user.FullName
             txtEmail.Text = user.Email
             txtPhone.Text = user.PhoneNumber
-            ' In a real app, we would load the image from path
+            
+            If Not String.IsNullOrEmpty(user.AvatarPath) AndAlso System.IO.File.Exists(user.AvatarPath) Then
+                Try
+                    ' Use a memory stream to avoid locking the file
+                    Using fs As New System.IO.FileStream(user.AvatarPath, System.IO.FileMode.Open, System.IO.FileAccess.Read)
+                        picAvatar.Image = Image.FromStream(fs)
+                    End Using
+                Catch ex As Exception
+                    ' Ignore error loading image
+                End Try
+            End If
         End Sub
 
         Private Sub BtnEditProfile_Click(sender As Object, e As EventArgs)
